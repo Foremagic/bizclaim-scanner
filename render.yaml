@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: recovercash-claim
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: RESEND_API_KEY
+        sync: false
+      - key: FROM_ADDR
+        sync: false

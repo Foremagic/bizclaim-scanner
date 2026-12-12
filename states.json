@@ -1,0 +1,980 @@
+{
+ "generated": "2026-12-12",
+ "sources": [
+  "https://usaunclaimedproperty.com/compare/finder-fees/",
+  "https://www.fdic.gov/bank-failures/unclaimed-property-information-state",
+  "https://www.osc.ny.gov/unclaimed-funds/resources/location-service-providers",
+  "https://treasury.tn.gov/Unclaimed-Property/About-Unclaimed-Property/Third-Party-Locators"
+ ],
+ "states": [
+  {
+   "code": "AL",
+   "name": "Alabama",
+   "slug": "alabama",
+   "portal": "https://treasury.alabama.gov/",
+   "fee_cap": "10% 10% of the value claimed (total compensation); buying or assigning property for a net profit above 10% is prohibited",
+   "finder_rule": "Yes, with limits: finder agreements are void if signed from the date property is presumed abandoned until 24 months after it is delivered to the Treasurer (except agreements with an attorney to file a claim for identified property or contest a denial); after that they are enforceable only if they meet the written requirements.",
+   "contract_rule": "Must be in writing; describe the property and services; state the property is held by the Alabama Treasurer, give contact information, and say it can be recovered from the Treasurer free; be signed by the apparent owner and state the fee percentage and any other deductions.",
+   "law": "Ala. Code \u00a7 35-12-93 (as amended by Act 2026-285)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "AK",
+   "name": "Alaska",
+   "slug": "alaska",
+   "portal": "https://unclaimedproperty.alaska.gov/",
+   "fee_cap": "10\u201320% 20 percent if the property is worth less than $500; 10 percent if it is worth $500 or more.",
+   "finder_rule": "Yes, with limits. Alaska has no special requirements or licenses for finders, but an agreement is unenforceable before property reaches the state and for 24 months after.",
+   "contract_rule": "In writing, signed by the owner, no longer than six months, stating the fees, the nature and value of the property and the owner's share after the fee, and made after the 24-month period.",
+   "law": "AS 34.45.700",
+   "license": "No special licenses; contract must be written, signed, max 6 months.",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10-20%"
+  },
+  {
+   "code": "AZ",
+   "name": "Arizona",
+   "slug": "arizona",
+   "portal": "https://azdor.gov/unclaimed-property",
+   "fee_cap": "30% 30% of the value of the recoverable property reported to ADOR.",
+   "finder_rule": "Yes, with a waiting period. Any agreement whose main purpose is to locate or recover presumed-abandoned property is void if signed between the date the property was presumed abandoned and 24 months after it was paid or delivered to ADOR.",
+   "contract_rule": "To be enforceable the agreement must be in writing, clearly state the nature of the property and the services, be signed by the apparent owner, and state the property's value before and after the fee.",
+   "law": "A.R.S. \u00a7 44-327 (Agreement to locate property). [azleg.gov/ars/44/00327.htm](https://www.azleg.gov/ars/44/00327.htm)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "30%"
+  },
+  {
+   "code": "AR",
+   "name": "Arkansas",
+   "slug": "arkansas",
+   "portal": "https://auditor.ar.gov/",
+   "fee_cap": "10% 10% of the amount collected",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreement void if made from the presumed-abandonment date until 24 months after delivery to the state (the exemption covers attorney agreements to claim identified property).",
+   "law": "A.C.A. \u00a7 18-28-225 (Agreement to locate property); 18 CAR \u00a7\u00a7 21-501\u201321-502",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "CA",
+   "name": "California",
+   "slug": "california",
+   "portal": "https://www.sco.ca.gov/upd_msg.html",
+   "fee_cap": "10%, with conditions 10% of the recovered property (Code of Civil Procedure section 1582(a)(2)(C)). There is no fee cap for county probated estate claims.",
+   "finder_rule": "Yes, but only after the property has been delivered to the SCO.",
+   "contract_rule": "The agreement must be in writing and disclose the nature and value of the property, that the Controller holds it, and the address where the owner can claim it directly.",
+   "law": "Cal. Code of Civil Procedure section 1582",
+   "license": "No state license required (Controller encourages registration).",
+   "license_required": false,
+   "data": {
+    "kind": "bulk_csv",
+    "note": "Full public CSV with amounts from the State Controller.",
+    "url": "https://www.sco.ca.gov/upd_download_property_records.html"
+   },
+   "status": "live",
+   "cap_short": "10%"
+  },
+  {
+   "code": "CO",
+   "name": "Colorado",
+   "slug": "colorado",
+   "portal": "http://www.colorado.gov/treasury/gcp/index.html",
+   "fee_cap": "10% 10% of the property (by rule, all property types); foreclosure overbids capped at 10% since HB25-1224 (previously 20%/30%)",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreements made within 24 months after the property reached the State are void.",
+   "law": "C.R.S. 38-13-1301 to 38-13-1304; rule 8 CCR 1508-1 section 1.5.11",
+   "license": "No special licensing requirement.",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "CT",
+   "name": "Connecticut",
+   "slug": "connecticut",
+   "portal": "https://www.ctbiglist.com/",
+   "fee_cap": "10% 10% of the value of the recoverable property",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreements are void if signed within two years after the holder's report was due (or between the due date and late filing, whichever is longer).",
+   "law": "CGS 3-70a(c) (amended by PA 22-118 and PA 24-81 sec. 100; re-enacted with only cross-reference wording changes by PA 26-94 sec. 6, effective July 1, 2026)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "DE",
+   "name": "Delaware",
+   "slug": "delaware",
+   "portal": "https://unclaimedproperty.delaware.gov/",
+   "fee_cap": "10% or $1,000 Total fees and costs may not exceed the lesser of $1,000 or 10% of the value of the property recovered (12 Del. C. \u00a7 1187(c), which is worded to apply to \"an agreement under subsection (a)\")",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreement must be in a record describing the property and services, signed by the owner with notarized signature, state the estimated value before and after the fee, and disclose that the property is held by the Department of Finance; agreements made from the date the property became distributable until 24 months after it was paid to the State are void",
+   "law": "12 Del. C. \u00a7\u00a7 1186-1188",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "DC",
+   "name": "District of Columbia",
+   "slug": "district-of-columbia",
+   "portal": "https://cfo.dc.gov/page/unclaimed-property-how-reclaim-property",
+   "fee_cap": "No fixed percentage cap.",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreement must be a signed record stating the nature of the property, the services, and the amount expected to be recovered before and after the fee.",
+   "law": "D.C. Code \u00a7\u00a7 41-163.01 to 41-163.03",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "No % cap"
+  },
+  {
+   "code": "FL",
+   "name": "Florida",
+   "slug": "florida",
+   "portal": "https://unclaimed.org/reporting/florida/",
+   "fee_cap": "30% 30% of the claimed amount: fees and costs under a recovery agreement, or the discount under a purchase agreement.",
+   "finder_rule": "Yes, but only through a 'claimant representative': a Florida Bar attorney, Florida CPA or Florida-licensed private investigator registered with the Department.",
+   "contract_rule": "The state's 'Abandoned Property Recovery Agreement' or 'Abandoned Property Purchase Agreement' form is the only agreement allowed, used without changes",
+   "law": "ss. 717.135 (agreements, 30% cap), 717.1356 (purchase agreements), 717.1400 (registration), 717.1322 (enforcement), F.S.",
+   "license": "Only registered claimant representatives (Florida attorney, CPA or licensed PI); state-form agreements only.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "30%"
+  },
+  {
+   "code": "GA",
+   "name": "Georgia",
+   "slug": "georgia",
+   "portal": "https://dor.georgia.gov/unclaimed-property-program",
+   "fee_cap": "30%, with conditions 30% of the claimed amount or the property's value, whichever is lower, under a Recovery Agreement; no cap if a court order is required to prove entitlement, and no cap on Purchase Agreements (owner sells the property to the CDR)",
+   "finder_rule": "Yes.",
+   "contract_rule": "Must use DOR's standard forms (UP-CDR2 Recovery Agreement / UP-CDR4 Purchase Agreement) or the claim is void; agreements must disclose total value, fee percentage and dollar amount, net to claimant, account numbers, CDR registration number; notarized; extra terms only if property exceeds $2,000 and only with signed Addendum UP-CDR3 (disputes may go to interpleader in Fulton County Superior Court); claimant may revoke; no advance fees; solicitations must carry the state-mandated notice; agreements made on/after July 1, 2026 unenforceable for 120 days after the date of payment or the delivery of the property to DOR",
+   "law": "O.C.G.A. \u00a7\u00a7 44-12-224, 44-12-239, 44-12-239.1, 44-12-239.2 (as enacted by SB 103, 2023, effective July 1, 2024) and \u00a7 44-12-220(d.1)(4) (SB 403, effective July 1, 2026)",
+   "license": "Claimant-direct-recovery registration and state-form agreements required.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "30%*"
+  },
+  {
+   "code": "HI",
+   "name": "Hawaii",
+   "slug": "hawaii",
+   "portal": "https://budget.hawaii.gov/finance/unclaimedproperty/",
+   "fee_cap": "25% 25% of the total value of the property: an agreement providing for more is unenforceable except by the owner, and the owner (or the administrator on the owner's behalf) may sue to reduce it to 25%.",
+   "finder_rule": "Yes.",
+   "contract_rule": "An agreement to locate/recover presumed-abandoned property is void and unenforceable if made between the date the property was presumed abandoned and 24 months after it is paid or delivered to the State.",
+   "law": "HRS 523A-25",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "25%"
+  },
+  {
+   "code": "ID",
+   "name": "Idaho",
+   "slug": "idaho",
+   "portal": "https://www.accessidaho.org/apps/tax/ucpsearch/",
+   "fee_cap": "\u2014",
+   "finder_rule": "Allowed only outside a 24-month window: an agreement to locate property held by the Treasurer is void if signed between the date the property was presumed abandoned and 24 months after it was paid or delivered to the State.",
+   "contract_rule": "The Treasurer pays only the owner (or a court-appointed guardian, or the parent of a minor) and is not bound by a power of attorney or assignment presented for the owner or an heir.",
+   "law": "Idaho Code 14-5-1301 and 14-5-1302 (Part 13, \"Agreement to locate property of apparent owner held by administrator\"); see also 14-5-907",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "Not stated"
+  },
+  {
+   "code": "IL",
+   "name": "Illinois",
+   "slug": "illinois",
+   "portal": "/resources/resolutions/bank-failures/failed-bank-list/unclaimed-property-states.html",
+   "fee_cap": "10% 10% of the amount collected",
+   "finder_rule": "Yes.",
+   "contract_rule": "No fee until property has been in the Treasurer's custody at least 24 months; finder must hold a Treasurer-issued license (from 2026: $500 non-refundable application fee, background check, fidelity bond up to $100,000, license valid 3 years; CPA firms register instead); required contract disclosures; Treasurer pays the finder directly only if the contract clearly says so; claims must include a signed, dated, notarized copy of the finder contract.",
+   "law": "765 ILCS 1026, Article 13 (Sections 15-1301 to 15-1303): 10% fee cap and 24-month void period in 15-1302; finder license required on or after January 1, 2026 under Section 15-1303, added by Public Act 104-0116 (SB1667), effective January 1, 2026. Rules: 74 Ill. Adm. Code 760.650 (Agreements to Locate Property), 760.651 (Finder Licensing), 760.653 (CPA Firm Registration and Claims).",
+   "license": "Treasurer-issued finder license required from Jan 1, 2026 ($500 application, background check, fidelity bond).",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "10%"
+  },
+  {
+   "code": "IN",
+   "name": "Indiana",
+   "slug": "indiana",
+   "portal": "https://www.indianaunclaimed.com/apps/ag/ucp/index.html",
+   "fee_cap": "10% or $5,000, with conditions 10% of the amount collected (no percentage limit when the amount collected is $50 or less), and never more than $5,000. A higher fee is unconscionable and unenforceable except by the owner; the owner or the Attorney General may sue to reduce it, and a prevailing owner may be awarded attorney's fees (IC 32-34-1.5-75(c)).",
+   "finder_rule": "Yes. Private finders and recovery firms may charge a fee, but filing directly with the state is free.",
+   "contract_rule": "An agreement to locate or recover property held by the Attorney General is enforceable only if it is in a record that clearly states the property and services, is signed by or for the owner, states the expected recovery before and after the fee, and tells the owner that a claim can be made free through the Attorney General's office (IC 32-34-1.5-74).",
+   "law": "IC 32-34-1.5-74 (Agreements to locate or recover property); IC 32-34-1.5-75 (Unenforceable agreements); IC 32-34-1.5-76 (Agent of apparent owner)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%*"
+  },
+  {
+   "code": "IA",
+   "name": "Iowa",
+   "slug": "iowa",
+   "portal": "https://www.greatiowatreasurehunt.gov",
+   "fee_cap": "15% 15% of the recoverable property",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreements made within 24 months after the property is delivered to the Treasurer are unenforceable, as are agreements on property a holder has not yet reported.",
+   "law": "Iowa Code \u00a7556.11(10); Iowa Admin. Code 781\u20149.23; also \u00a7556.2C(2) (state warrants) and \u00a7714.8(16) (fraudulent practice)",
+   "license": "Only licensed private investigation businesses may collect a fee.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "15%"
+  },
+  {
+   "code": "KS",
+   "name": "Kansas",
+   "slug": "kansas",
+   "portal": "https://unclaimedproperty.ks.gov/",
+   "fee_cap": "15% 15% of the value of the recoverable property (agreements made after the 24-month period); any higher fee makes the agreement unenforceable.",
+   "finder_rule": "Yes, but a finder agreement made within 24 months after the property was paid or delivered to the Treasurer is unenforceable.",
+   "contract_rule": "Before giving a third party any information, the Treasurer may require a copy of the agreement signed by the claimant.",
+   "law": "K.S.A. 58-3968 (Agreement to locate reported property)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "15%"
+  },
+  {
+   "code": "KY",
+   "name": "Kentucky",
+   "slug": "kentucky",
+   "portal": "https://treasury.ky.gov/unclaimedproperty/Pages/overview.aspx",
+   "fee_cap": "10% 10% of the value of the property collected",
+   "finder_rule": "Yes, within limits. An agreement is void if made from the date of presumed abandonment until 24 months after delivery to the state, except an owner's agreement with an attorney to file a claim on identified property or contest a denial.",
+   "contract_rule": "Must be written and signed by the apparent owner, state the property and services, and state the value before and after the fee.",
+   "law": "KRS 393.117; also KRS 393A.760 (agents) and 20 KAR 1:040, Section 2(5)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "LA",
+   "name": "Louisiana",
+   "slug": "louisiana",
+   "portal": "https://louisiana.findyourunclaimedproperty.com",
+   "fee_cap": "10%, with conditions 10% of the total claim value for a fiduciary agent. For other agreements outside the void period, no percentage is stated, but an owner or the state can sue to cut unconscionable pay.",
+   "finder_rule": "Restricted. Any pay agreement is void if signed from the date property is presumed abandoned until 24 months after it reaches the state.",
+   "contract_rule": "Must be in writing, describe the property and services, be signed by the apparent owner, and state the value before and after the fee.",
+   "law": "La. R.S. 9:177, as amended by Acts 2023, No. 351; definition at R.S. 9:153(10). [legis.la.gov/legis/Law.aspx?d=106764](https://www.legis.la.gov/legis/Law.aspx?d=106764)",
+   "license": "Fee agents are Louisiana-licensed attorneys, CPAs or financial advisors.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "10%*"
+  },
+  {
+   "code": "ME",
+   "name": "Maine",
+   "slug": "maine",
+   "portal": "https://www.maineunclaimedproperty.gov/",
+   "fee_cap": "15%, with conditions 15% for agreements made more than 24 but less than 36 months after delivery to the Treasurer. No percentage cap is stated for later agreements, but unconscionable compensation can be reduced by a court.",
+   "finder_rule": "Yes, with limits. An agreement is void if made from the date property is presumed abandoned until 24 months after it reaches the Treasurer.",
+   "contract_rule": "Must be in writing, set out the property and services, be signed by the apparent owner, and state the value before and after the fee.",
+   "law": "33 M.R.S. \u00a72201",
+   "license": "Heir finders must be Maine-licensed private investigators (some exceptions).",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "15%*"
+  },
+  {
+   "code": "MD",
+   "name": "Maryland",
+   "slug": "maryland",
+   "portal": "https://marylandtaxes.gov/unclaimed-property/index.php",
+   "fee_cap": "\u2014",
+   "finder_rule": "Allowed only after 24 months in state custody; earlier agreements are unenforceable.",
+   "contract_rule": "Agreements made within 24 months of the property's delivery to the state are unenforceable.",
+   "law": "Md. Code, Commercial Law \u00a7 17-325",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "Not stated"
+  },
+  {
+   "code": "MA",
+   "name": "Massachusetts",
+   "slug": "massachusetts",
+   "portal": "http://www.mass.gov/?pageID=trehomepage&L=1&L0=Home&sid=Ctre",
+   "fee_cap": "10% 10% of the property; no added legal or filing fees",
+   "finder_rule": "Yes, but only agreements made after the first 24 months",
+   "contract_rule": "In writing, signed by the owner, disclosing the nature and value of the property and who holds it.",
+   "law": "M.G.L. c. 200A, \u00a713; 960 CMR 4.06",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "MI",
+   "name": "Michigan",
+   "slug": "michigan",
+   "portal": "https://unclaimedproperty.michigan.gov",
+   "fee_cap": "\u2014",
+   "finder_rule": "Allowed with a time limit: an agreement to pay someone to recover reported property is unenforceable if made within 24 months after the property was paid or delivered to the state.",
+   "contract_rule": "An agreement to pay compensation for recovery is unenforceable if made within 24 months after the property was paid or delivered to the state.",
+   "law": "MCL 567.256 (agreements), MCL 567.256a (locator registration and account information), MCL 567.222(m) (definition of locator); 1995 PA 29 as amended by 2016 PA 312",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "by_request",
+    "note": "Treasurer may provide account data to registered locators for properties of $10,000+ held 24+ months.",
+    "url": "https://unclaimedproperty.michigan.gov"
+   },
+   "status": "search_link",
+   "cap_short": "Not stated"
+  },
+  {
+   "code": "MN",
+   "name": "Minnesota",
+   "slug": "minnesota",
+   "portal": "https://mn.gov/commerce/money/unclaimed-property/",
+   "fee_cap": "10%, with conditions 10% of the recoverable property, unless the agreement is written, signed by the owner, and discloses the nature and value of the property and the holder's name and address. An owner can challenge any fee as excessive or unjust at any time.",
+   "finder_rule": "Yes.",
+   "contract_rule": "No finder contracts or fee requests within 24 months of the property's delivery to the State.",
+   "law": "Minn. Stat. 345.515 (Agreements to locate reported property)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%*"
+  },
+  {
+   "code": "MS",
+   "name": "Mississippi",
+   "slug": "mississippi",
+   "portal": "https://unclaimed.org/reporting/mississippi/",
+   "fee_cap": "10%, with conditions 10% of the recoverable property or $50, whichever is greater",
+   "finder_rule": "Yes.",
+   "contract_rule": "No finder contract or fee request until 7 months after the holder delivered the property to the State; the Treasurer must approve every finder contract; send a copy of the contract with the claim; the Treasury will not deduct the fee from the payment; the owner may challenge an excessive fee at any time",
+   "law": "Miss. Code Ann. \u00a7 89-12-25",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%*"
+  },
+  {
+   "code": "MO",
+   "name": "Missouri",
+   "slug": "missouri",
+   "portal": "https://www.treasurer.mo.gov/unclaimedproperty/",
+   "fee_cap": "10\u201320% Within 12 months of delivery: agreement unenforceable; 12 to 24 months: 10%; 24 to 36 months: 15%; Over 36 months: 20%",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreement made after the holder report is filed must disclose the nature and value of the property, be in writing, and be signed and acknowledged by the owner (447.581.1).; Finder must register with the Treasurer before filing a claim, certify tax/business good standing, and recertify annually; claims by unregistered paid representatives are invalid (447.581.3).; Treasurer may suspend registration for violations, with written notice and a chapter 536 hearing on request (447.581.5).; Fixed-fee or hourly agreements not contingent on finding property are exempt from 447.581.1 unless used to evade it (447.581.7).; Owner may at any time claim the fee is excessive or unjust (447.581.8).; Treasurer may withhold payment until satisfied the claim is legitimate and the owner knows the nature and potential value of the claim (447.581.10).; Every claim form must warn that unregistered paid finders face penalties (447.562).; Paid locators may not inspect or copy the Treasurer's owner records until 90 days after the owners' names have been published or officially disclosed (447.543.2).; Any agreement to pay compensation for recovering military medals delivered to the Treasurer is unenforceable, and registered finders cannot be named medal custodians (447.559(4)).",
+   "law": "\u00a7 447.581 RSMo (registration, caps); \u00a7 447.562 RSMo (claim-form warning); \u00a7 447.543.2 (records access); \u00a7 447.559(4) (military medals)",
+   "license": "Finders must register with the Treasurer before filing a claim.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "10-20%"
+  },
+  {
+   "code": "MT",
+   "name": "Montana",
+   "slug": "montana",
+   "portal": "https://montana.servicenowservices.com/citizen/kb?id=kb_article_view&sysparm_article=KB0013697",
+   "fee_cap": "\u2014",
+   "finder_rule": "Allowed only outside a ban window.",
+   "contract_rule": "Must be in writing, clearly set out the nature of the property and the services, be signed by the apparent owner, and state the value before and after the fee.",
+   "law": "70-9-825, MCA",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "Not stated"
+  },
+  {
+   "code": "NE",
+   "name": "Nebraska",
+   "slug": "nebraska",
+   "portal": "https://nebraskalostcash.nebraska.gov/",
+   "fee_cap": "10% 10% of the total dollar amount of the property",
+   "finder_rule": "Yes.",
+   "contract_rule": "No fee may be charged until 24 months after the names are published or officially disclosed.",
+   "law": "Neb. Rev. Stat. \u00a7 69-1317(a)(1)(ii)-(iii)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "NV",
+   "name": "Nevada",
+   "slug": "nevada",
+   "portal": "https://claims.nevadaunclaimedproperty.gov/",
+   "fee_cap": "10\u201320% 10% of the property's total value if it was delivered to the Treasurer less than 5 years before the agreement was signed; 20% if 5 years or more. Higher fees are unenforceable except by the owner, and the owner (or the Treasurer for the owner) may sue to reduce them.",
+   "finder_rule": "Yes, with limits: agreements to locate or recover property are void if signed from the date the property is presumed abandoned until 24 months after it is delivered to the Treasurer (agreements with an attorney to file a claim or contest a denial are exempt).",
+   "contract_rule": "The agreement must be in writing, describe the property and services, state the date the property was delivered to the Treasurer, include a statement of NRS 120A.740, be signed by the apparent owner, and state the property's value before and after the fee.",
+   "law": "NRS 120A.740 (Agreement to locate property; regulations); NAC 120A.060(3)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10-20%"
+  },
+  {
+   "code": "NH",
+   "name": "New Hampshire",
+   "slug": "new-hampshire",
+   "portal": "https://www.nh.gov/treasury/contact-us/index.htm",
+   "fee_cap": "No percentage cap; the owner may challenge a fee as excessive or unjust at any time.",
+   "finder_rule": "Yes, but any finder agreement made within 24 months after the property was paid or delivered to the state is unenforceable.",
+   "contract_rule": "Agreement must be in writing, signed by the owner, state the nature and value of the property and the owner's share after the fee, and include a prescribed disclosure that each state has an abandoned property office acting as custodian.",
+   "law": "RSA 471-C:39 (Agreement to Locate, Deliver, or Recover Reported Property)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "No % cap"
+  },
+  {
+   "code": "NJ",
+   "name": "New Jersey",
+   "slug": "new-jersey",
+   "portal": "http://www.unclaimedproperty.nj.gov/",
+   "fee_cap": "20\u201335% 20% of the value recovered for agreements made after the 24-month period; 35% for agreements made before the property was presumed abandoned. The owner may still challenge any agreement as excessive or unjust at any time.",
+   "finder_rule": "Yes, with limits. Finder agreements made within 24 months after the property is paid or delivered to the state are void.",
+   "contract_rule": "No enforceable agreement for 24 months after the state receives the property.",
+   "law": "N.J.S.A. 46:30B-106 (Unenforceable agreements), L.1989, c.58, amended L.1995, c.361",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "20-35%"
+  },
+  {
+   "code": "NM",
+   "name": "New Mexico",
+   "slug": "new-mexico",
+   "portal": "https://www.tax.newmexico.gov/individuals/what-is-unclaimed-property/search-unclaimed-property/",
+   "fee_cap": "No fixed percentage cap.",
+   "finder_rule": "Yes, with limits. A finder ('locator') agreement is void if signed between the date the property was presumed abandoned and 48 months after it was delivered to the state.",
+   "contract_rule": "The agreement must be in writing, clearly describe the property and the services, be signed by the apparent owner, and state the property's value before and after the fee.",
+   "law": "Section 7-8A-25 NMSA 1978 (Agreement to locate property)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "No % cap"
+  },
+  {
+   "code": "NY",
+   "name": "New York",
+   "slug": "new-york",
+   "portal": "https://www.osc.state.ny.us/unclaimed-funds",
+   "fee_cap": "15% 15% of the value of the recoverable property (an agreement charging more is invalid)",
+   "finder_rule": "Yes, with rules: finder (\"abandoned property location services\") agreements are regulated by APL \u00a71416 and solicitations by General Business Law \u00a7393-e.",
+   "contract_rule": "A finder agreement is valid only if it is in the form the Comptroller prescribes, in writing, signed by the owner, and witnessed and acknowledged by a notary public; it must disclose the nature of the property and the Comptroller's name and address, and state in at least 12-point bold type that the owner can get the funds from the Comptroller free, that they are held indefinitely, and the Comptroller's phone number and website.",
+   "law": "APL \u00a71416 (added by Chapter 173 of 1980; amended by Chapter 332 of 2012 and Chapter 372 of 2014); General Business Law \u00a7393-e (added by Chapter 332 of 2012; subd. 2 amended by Chapter 372 of 2014)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "by_request",
+    "note": "Names and addresses only (no amounts), by request, quarterly. Fee agreements must be notarized.",
+    "url": "https://www.osc.ny.gov/unclaimed-funds/resources/owner-name-file-request-form"
+   },
+   "status": "search_link",
+   "cap_short": "15%"
+  },
+  {
+   "code": "NC",
+   "name": "North Carolina",
+   "slug": "north-carolina",
+   "portal": "https://unclaimed.nccash.com/app/claim-search",
+   "fee_cap": "20% or $1,000 Total fees and costs may not exceed $1,000 or 20% of the property recovered, whichever is less (for all properties due an owner combined)",
+   "finder_rule": "Yes.",
+   "contract_rule": "Waiting period: Void if signed between the date property became distributable and 24 months after it was paid/delivered to the Treasurer (attorney agreements to file a claim or contest a denial excepted); Form: In writing; describes property (type, Treasurer property ID, holder) and services; signed by owner with notarized signature and by a licensed PI authorized to bind the finder, also notarized; Disclosures: Must state other claims may reduce the owner's share; property value before and after fees; fees and costs; that the property is held by the NC Department of State Treasurer's Unclaimed Property Program; Heirs: Heir agreements must certify the personal representative is not tied to the finder; finders and their agents may not serve as personal representative; Payment: Finder may receive cash but may not negotiate or deposit the owner's check; tangibles go to the owner and securities are reregistered to the owner; Mineral proceeds: Compensation provisions taking a share of underlying minerals or future mineral proceeds are void; Penalty: Noncompliant agreements are void and an unfair or deceptive trade practice under G.S. 75-1.1; registration can be denied or suspended up to one year; Registration: Annual registration with the Treasurer, $100 fee; approval required before signing contracts; finders may not generate claims online and must request claim IDs via [Finder@nctreasurer.gov](mailto:Finder@nctreasurer.gov)",
+   "law": "N.C. Gen. Stat. \u00a7\u00a7 116B-78 and 116B-78.1; registration rule 20 NCAC 08 .0111",
+   "license": "Annual registration with the Treasurer; agreement signed by a licensed PI and notarized.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "20%"
+  },
+  {
+   "code": "ND",
+   "name": "North Dakota",
+   "slug": "north-dakota",
+   "portal": "https://unclaimedproperty.nd.gov/",
+   "fee_cap": "10% 10% of the amount recovered",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreement must be in writing, describe the property and services, state the fee (max 10%), disclose that the owner could recover the property from the state free, and be signed by the owner; the finder must comply with ch. 43-30 (private investigator licensing).",
+   "law": "N.D.C.C. 47-30.2-68, 47-30.2-69, 47-30.2-70; N.D.C.C. ch. 43-30; N.D. Admin. Code 85-03-03-04 and -05",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "OH",
+   "name": "Ohio",
+   "slug": "ohio",
+   "portal": "https://www.com.ohio.gov/unfd/",
+   "fee_cap": "10% 10% of the total amount claimed (also max 10% of any interest paid)",
+   "finder_rule": "Yes.",
+   "contract_rule": "Finders may not contact owners until the property has been held by the Division for 2 years; written agreement must state the nature and value of the funds, net amount to owner, that the State pays the owner directly, that the finder is not a Commerce employee/agent and the Director is not a party, and the finder's registration number and expiry; agreement must be approved by the Division before a claim is created; owner pays the finder only after receiving payment",
+   "law": "ORC 169.13 (agreements), 169.14, 169.16 (registration), 169.17, 169.99 (penalty)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "OK",
+   "name": "Oklahoma",
+   "slug": "oklahoma",
+   "portal": "http://www.ok.gov/treasurer/Unclaimed_Property/index.html",
+   "fee_cap": "25% 25% of the value recovered",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreement must be in writing and signed by the claimant (by hand or electronically).",
+   "law": "60 O.S. \u00a7674.1 (limit on service fees); also \u00a7651(6), (22) and \u00a7674(A)(3), (E); OAC 735:80-7-2(b)(13)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "25%"
+  },
+  {
+   "code": "OR",
+   "name": "Oregon",
+   "slug": "oregon",
+   "portal": "https://unclaimed.oregon.gov/",
+   "fee_cap": "\u2014",
+   "finder_rule": "Yes: finders may file claims for clients if they hold an Oregon private investigator license (DPSST, ORS 703.401-703.470).",
+   "contract_rule": "Notarized power of attorney from the owner; copy of the finder's current license with the initial POA and the license number on later POAs; the claimant (or heir/personal representative) must sign the claim form; proof of ownership is required (name similarity is not enough).",
+   "law": "ORS 703.401-703.470 (private investigator licensing); OAR 170-140 (Unclaimed Property Claims/Finders Rules)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "Not stated"
+  },
+  {
+   "code": "PA",
+   "name": "Pennsylvania",
+   "slug": "pennsylvania",
+   "portal": "http://www.patreasury.gov/unclaimed-property/",
+   "fee_cap": "15% 15% of the value of the property.",
+   "finder_rule": "Yes, with a Treasury certificate of registration.",
+   "contract_rule": "Finder agreements are valid only if they meet all six statutory conditions.",
+   "law": "72 P.S. \u00a7\u00a7 1301.11(g)-(j), 1301.11a, 1301.11b, 1301.11c, 1301.25(d)",
+   "license": "Treasury certificate of finder registration required.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "15%"
+  },
+  {
+   "code": "RI",
+   "name": "Rhode Island",
+   "slug": "rhode-island",
+   "portal": "https://findrimoney.com/",
+   "fee_cap": "10% 10% of the value of the property, all compensation included (no extra service or research fees).",
+   "finder_rule": "Yes, but only after 24 months: any fee agreement made within 24 months after the property is paid or delivered to the state is unenforceable.",
+   "contract_rule": "In writing; signed by the owner; must say the owner can claim from the General Treasurer free of charge; must state the nature and value of the property and the owner's share after the fee.",
+   "law": "R.I. Gen. Laws \u00a7 33-21.1-35 (Agreement to locate reported property)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "SC",
+   "name": "South Carolina",
+   "slug": "south-carolina",
+   "portal": "https://treasurer.sc.gov/what-we-do/for-citizens/unclaimed-property-program/",
+   "fee_cap": "15% 15% of the value returned to the owner",
+   "finder_rule": "Yes, with limits: agreements made within 24 months after the property is paid or delivered to the State are unenforceable; after that, fees are capped at 15%.",
+   "contract_rule": "24-month waiting period after remittance to the State (earlier agreements unenforceable); violation is a misdemeanor: fine of at least the fee sought up to ten times it, and/or up to 30 days' jail.",
+   "law": "S.C. Code \u00a7 27-18-360",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "15%"
+  },
+  {
+   "code": "SD",
+   "name": "South Dakota",
+   "slug": "south-dakota",
+   "portal": "http://www.sdtreasurer.gov/",
+   "fee_cap": "25%, with conditions 25% threshold. An agreement made more than 24 months after delivery with a fee above 25% of the recoverable value is invalid unless it is in writing and signed by the owner. The statute sets no absolute cap, and the owner may challenge any fee as excessive at any time.",
+   "finder_rule": "Restricted. Fee agreements made from 12 months before the holder reports until 24 months after the property is delivered to the state are unenforceable.",
+   "contract_rule": "Contract must be in writing and signed by the owner if the fee is over 25%.",
+   "law": "SDCL 43-41B-36 (Agreements to locate reported property)",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "25%*"
+  },
+  {
+   "code": "TN",
+   "name": "Tennessee",
+   "slug": "tennessee",
+   "portal": "http://treasury.tn.gov/unclaim/",
+   "fee_cap": "10%, with conditions 10% of the value of the recoverable property or $50, whichever is greater (property already held by the Treasurer)",
+   "finder_rule": "Yes.",
+   "contract_rule": "Agreements for property held by the Treasurer must be in a signed record that describes the property and services and states the value before and after the fee, within the 10%/$50 cap.",
+   "law": "Tenn. Code Ann. \u00a7\u00a7 66-29-176 and 66-29-177; Tenn. Comp. R. & Regs. Feb. 1, 1700-.08",
+   "license": "Must be a licensed private investigator; contracts must be approved by the Treasury.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "10%*"
+  },
+  {
+   "code": "TX",
+   "name": "Texas",
+   "slug": "texas",
+   "portal": "https://comptroller.texas.gov/programs/unclaimed/",
+   "fee_cap": "10% 10% of the value recovered, plus reasonable attorney's fees needed to pursue the claim (statute 74.507).",
+   "finder_rule": "Yes.",
+   "contract_rule": "An agreement is enforceable only if it clearly states the property and services, is signed by or for the claimant, and states the expected recovery before and after the fee.",
+   "law": "Tex. Prop. Code \u00a774.507 (state-held property); \u00a776.506 (property held by local treasurers)",
+   "license": "Investigations-company license (DPS) required for work beyond public-record review.",
+   "license_required": true,
+   "data": {
+    "kind": "by_request",
+    "note": "Dataset by email request; requires name, company and PI license number if applicable.",
+    "url": "https://data.texas.gov/Government-and-Taxes/Texas-Unclaimed-Property-Listing/3un9-h9it"
+   },
+   "status": "license_required",
+   "cap_short": "10%"
+  },
+  {
+   "code": "UT",
+   "name": "Utah",
+   "slug": "utah",
+   "portal": "https://mycash.utah.gov/",
+   "fee_cap": "20% 20% of the amount collected, by rule (R966-1-37), not by statute.",
+   "finder_rule": "Yes.",
+   "contract_rule": "Void if signed during the 24 months after the holder delivers the property to the state.",
+   "law": "Utah Code 67-4a-1301 to 1303; Utah Admin. Code R966-1-37 (the program FAQ still cites the old number R966-1-36, which is now 'Reserved' under a different heading)",
+   "license": "Contingent-fee finders need a Utah private detective license.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "20%"
+  },
+  {
+   "code": "VT",
+   "name": "Vermont",
+   "slug": "vermont",
+   "portal": "https://www.vermonttreasurer.gov/content/unclaimed-property",
+   "fee_cap": "10% 10% of the value of the unclaimed property",
+   "finder_rule": "Yes, with limits: asset locators must register with the Treasurer and post a bond; agreements are void if signed from the date the property is delivered to the Treasurer until 24 months after.",
+   "contract_rule": "Written agreement that states the nature of the property and services, signed by the owner, and states the value before and after the fee.",
+   "law": "27 V.S.A. \u00a7\u00a71601-1604",
+   "license": "Finders must post a performance bond of at least $10,000.",
+   "license_required": true,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "license_required",
+   "cap_short": "10%"
+  },
+  {
+   "code": "VA",
+   "name": "Virginia",
+   "slug": "virginia",
+   "portal": "https://trs.virginia.gov/Unclaimed-Property",
+   "fee_cap": "10% 10 percent of the value of the recoverable property",
+   "finder_rule": "Yes, but no fee for locating property the person knows has been reported or delivered to the state may be sought, received or contracted for until 36 months after the holder delivered it to the state.",
+   "contract_rule": "The owner may challenge an agreement as excessive or unjust at any time.",
+   "law": "Code of Virginia \u00a7 55.1-2542",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "WA",
+   "name": "Washington",
+   "slug": "washington",
+   "portal": "https://ucp.dor.wa.gov/",
+   "fee_cap": "5% 5% of the value of the property reasonably expected to be recovered",
+   "finder_rule": "Yes.",
+   "contract_rule": "The agreement must be in a signed record that states the nature of the property, the services, and the amount expected before and after the fee.",
+   "law": "RCW 63.30.780, 63.30.790, 63.30.800",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "5%"
+  },
+  {
+   "code": "WV",
+   "name": "West Virginia",
+   "slug": "west-virginia",
+   "portal": "http://www.wvtreasury.com/Unclaimed-Property/Search-Claim",
+   "fee_cap": "\u2014",
+   "finder_rule": "\u2014",
+   "contract_rule": "No finder-contract rules in law.",
+   "law": "\u2014",
+   "license": "Not verified",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "Not stated"
+  },
+  {
+   "code": "WI",
+   "name": "Wisconsin",
+   "slug": "wisconsin",
+   "portal": "https://www.revenue.wi.gov/Pages/UnclaimedProperty/Home.aspx",
+   "fee_cap": "10% 10% of the actual value of the property recovered",
+   "finder_rule": "Yes.",
+   "contract_rule": "Written agreement must: explain services and state the fee (max 10%) clearly and prominently; show the property value before and after the fee; describe the property; give the holder's name and address; be signed by the owner/agent; state clearly that the owner can claim from DOR free without a locator.",
+   "law": "Wis. Stat. ch. 177, Subchapter XIII (DOR cites secs. 177.1301 and 177.1302); agreement requirements at sec. 177.1301(2) and locator penalty added by 2025 Wis. Act 112",
+   "license": "No license or registration requirement.",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "10%"
+  },
+  {
+   "code": "WY",
+   "name": "Wyoming",
+   "slug": "wyoming",
+   "portal": "http://treasurer.state.wy.us/uphome.asp",
+   "fee_cap": "No percentage cap",
+   "finder_rule": "Yes, but finder agreements made within 24 months after the property is delivered to the state are unenforceable; finders need not register.",
+   "contract_rule": "Agreements made within 24 months after the holder pays the state are unenforceable; later agreements must be in writing; agreements for property still with a holder are unenforceable if made within 12 months before the holder's report date.",
+   "law": "W.S. 34-24-136 (Agreements to locate property)",
+   "license": "No registration required.",
+   "license_required": false,
+   "data": {
+    "kind": "search_only",
+    "note": "Official search only; no public bulk file confirmed.",
+    "url": ""
+   },
+   "status": "search_link",
+   "cap_short": "No % cap"
+  }
+ ]
+}

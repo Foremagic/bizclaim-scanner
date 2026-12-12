@@ -1,2 +1,4 @@
 leads.csv
+events.csv
 __pycache__
+slim.duckdb
