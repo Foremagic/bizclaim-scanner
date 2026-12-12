@@ -431,12 +431,12 @@ Recover Cash, operated by {OPERATOR}  |  {ADDRESS}
         return
     send_mail(email, subj, txt)
 
-def start_page(company, email, tier):
+def start_page(company, email, tier, ref=''):
     pct = TIER_PCT.get(tier, 0.10); pc = int(round(pct * 100))
     tot = sum(r['balance'] for r in match_rows(company)) if company else 0
     head = f"Claim the {money(tot)} for {esc(company)}" if tot else "Start your claim"
     body = f"""<div class=hero><div class=wrap><h1>{head}</h1><p class=sub>Tell us who signs for the company. No payment, no SSN, no bank login. Nothing is owed unless the State pays you.</p></div></div>
-<section><div class=wrap><div class=card><form method=post action="/start"><input type=hidden name=tier value="{esc(tier,True)}"><input type=hidden name=source value="start">
+<section><div class=wrap><div class=card><form method=post action="/start"><input type=hidden name=tier value="{esc(tier,True)}"><input type=hidden name=source value="start"><input type=hidden name=ref value="{esc(ref,True)}">
 <div class=lf style="flex-direction:column;gap:10px"><input name=company placeholder="Business name" value="{esc(company,True)}" required>
 <input name=contact placeholder="Your name" required><input name=title placeholder="Your title (owner, CEO, CFO...)" required>
 <input name=email type=email placeholder="Work email" value="{esc(email,True)}" required><input name=phone placeholder="Phone (optional)">
@@ -584,7 +584,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(layout('Check your email', '', '<div class=wrap style="padding:60px 20px"><h2>That email does not look right.</h2><p><a href="javascript:history.back()">Go back</a></p></div>'), code=400)
             if form.get('website', [''])[0]:
                 return self.send(start_thanks(email))
-            form['source'] = ['start']
+            _ref = re.sub(r'[^A-Za-z0-9]', '', form.get('ref', [''])[0])[:12]
+            form['source'] = ['letter:' + _ref if _ref else 'start']
             save_lead(form)
             threading.Thread(target=start_flow, args=(form,), daemon=True).start()
             return self.send(start_thanks(email))
@@ -597,6 +598,16 @@ class H(BaseHTTPRequestHandler):
             self.send(home(q.get('name', '').strip()[:120], q.get('city', '').strip()[:60]))
         elif p == '/start':
             self.send(start_page(q.get('c', '')[:120], q.get('e', '')[:120], q.get('t', 'managed')[:12]))
+        elif p.startswith('/l/'):
+            code = re.sub(r'[^A-Za-z0-9]', '', p[3:])[:12]
+            comp = ''
+            if len(code) == 8:
+                try:
+                    r = DB.cursor().execute("select OWNER_NAME from p where is_bizish and upper(left(md5(OWNER_NAME),8))=? limit 1", [code.upper()]).fetchone()
+                    comp = r[0] if r else ''
+                except Exception: comp = ''
+            track('letter_visit', code + '|' + comp[:60])
+            self.send(start_page(comp, '', 'managed', ref=code.upper()))
         elif p == '/agree':
             self.send(agree_page(q.get('k', '')))
         elif p == '/states':
