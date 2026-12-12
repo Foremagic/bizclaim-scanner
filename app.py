@@ -41,7 +41,7 @@ def search(name, city='', zipc='', limit=50):
             FROM p WHERE {' AND '.join(where)} AND bal>0
             ORDER BY bal DESC LIMIT {int(limit)}"""
     cols = ['property_id', 'owner', 'city', 'zip', 'type', 'balance', 'holder', 'business']
-    return [dict(zip(cols, r)) for r in DB.execute(q, params).fetchall()]
+    return [dict(zip(cols, r)) for r in DB.cursor().execute(q, params).fetchall()]
 
 _n, _t, _mx = DB.execute("select count(*),sum(bal),max(bal) from p where is_bizish and pend=0 and paid=0 and bal>0").fetchone()
 STAT_N, STAT_TOT = int(_n), float(_t)
@@ -289,7 +289,7 @@ def notify(form):
         try: urllib.request.urlopen(urllib.request.Request('https://ntfy.sh/' + topic, data=('New lead: ' + row).encode()), timeout=5)
         except Exception as e: print('ntfy fail', e)
 
-COLS = ['company', 'email', 'phone', 'note', 'tier', 'total', 'source']
+COLS = ['company', 'email', 'phone', 'note', 'tier', 'total', 'source', 'contact', 'title']
 def save_lead(form):
     notify(form)
     new = not os.path.exists(LEADS)
@@ -334,11 +334,20 @@ def send_mail(to, subject, text, reply_to=None):
     except Exception as e:
         print('MAIL fail', e, flush=True)
 
+BASE = 'https://claim.recovercash.org'
+TIER_PCT = {k: p for k, _, p, _ in TIERS}
+
+def _label(t):
+    return (t or '').split(':')[-1].replace('Non Standard NAUPA Code for -', '').strip().title() or 'Account'
+
+def match_rows(company):
+    return [r for r in search(company) if r['business']]
+
 def match_report(company):
-    rows = [r for r in search(company) if r['business']][:10]
+    rows = match_rows(company)[:10]
     if not rows: return 0, 0.0, 'No open California business accounts matched that exact name in our snapshot.'
     tot = sum(r['balance'] for r in rows)
-    lines = [f"- {r['owner']}: {money(r['balance'])} ({(r['type'] or '').split(':')[-1].strip().title()}, reported by {r['holder'] or 'unknown'}, property ID {r['property_id']})" for r in rows]
+    lines = [f"- {r['owner']}: {money(r['balance'])} ({_label(r['type'])}, reported by {r['holder'] or 'unknown'}, property ID {r['property_id']})" for r in rows]
     return len(rows), tot, '\n'.join(lines)
 
 def autoreply(form):
@@ -352,31 +361,58 @@ def autoreply(form):
         return
     _replied[email] = time.time()
     if source == 'scan':
-        subj = f'Your California unclaimed property scan: {company[:60]}'
-        txt = f"""Hi,
+        pct = TIER_PCT.get(tier, 0.10); pc = int(round(pct * 100))
+        link = f"{BASE}/start?c={quote(company[:80])}&e={quote(email)}&t={quote(tier or 'managed')}"
+        rows = match_rows(company)
+        tot = sum(r['balance'] for r in rows); n = len(rows)
+        if n:
+            top = rows[:5]
+            lines = '\n'.join(f"  - {money(r['balance'])}  listed to {r['owner'].title()[:40]}: {_label(r['type'])}, reported by {(r['holder'] or 'unknown').title()[:40]}" for r in top)
+            more = f"\n  - ...and {n-5} more account(s)" if n > 5 else ''
+            subj = f"{company[:45]}: California is holding {money(tot)} that looks like yours"
+            txt = f"""Hi,
 
-You asked Recover Cash to look into unclaimed property for {company}.
+You asked us to check {company}. The California State Controller is holding {money(tot)} across {n} account(s) that appear to belong to you:
 
-{('California is holding ' + money(tot) + ' across ' + str(n) + ' possible match(es):') if n else ''}
-{report}
+{lines}{more}
 
-Important: a name match is not proof that the money is yours. We confirm each match before anything is filed.
+There is no deadline on these accounts. But business claims are not like the personal ones. The State wants proof that your company (or a predecessor under a former name, merger or DBA) owns each account, an officer's signature, and it can take up to 180 days to decide. That paperwork is where claims tend to stall, and it is the part we take off your plate:
 
-Do it yourself for free: search and claim at https://claimit.ca.gov. The State charges nothing.
+  1. We confirm which matches are really yours (name changes, mergers, old addresses).
+  2. We tell you exactly which documents the Controller needs and prepare the claim packet.
+  3. You sign. We follow the claim until the State pays.
 
-If you would like us to handle it, just reply to this email with "start" and the best contact for the business. What happens next:
-1. We confirm which matches really belong to your company (including former names, DBAs and subsidiaries).
-2. We tell you exactly which documents the State Controller requires as proof of ownership.
-3. We prepare the claim packet. An authorized officer of your company signs it.
-4. Our fee applies only if and when the State pays the claim to you. Under California law (CCP section 1582) the fee is capped at 10% of the recovered property, the written agreement must disclose the property, its value, that the Controller holds it and where you can claim it directly, and it is valid only after you have received that disclosure and signed. No payment is due before the State pays you.
+What it costs: $0 up front, and $0 if the State does not pay. If it does, our fee is {pc}% of what you recover: {money(tot*pct)} on {money(tot)}, so you keep {money(tot*(1-pct))}. California caps this kind of fee at 10% (CCP section 1582), and the written agreement lists every property and amount before you sign anything.
 
-The State can take up to 180 days to decide a business claim.
+Start in 60 seconds (no payment, no SSN, no bank login):
+{link}
 
-Reply "stop" and we will not email you again.
+Or just reply START to this email.
 
-Recover Cash, operated by {OPERATOR}
-{SUPPORT}
-Recover Cash is a private company, not the State of California.
+If you would rather file it yourself, that is free at claimit.ca.gov. Either way, I would not leave {money(tot)} sitting there.
+
+A name match is not proof of ownership; we verify each one before anything is filed.
+
+Recover Cash, operated by {OPERATOR}  |  {SUPPORT}
+We are a private company, not the State of California. Reply STOP and we will not email you again.
+"""
+        else:
+            subj = f"{company[:45]}: no exact match yet, but that is not the end of it"
+            txt = f"""Hi,
+
+You asked us to check {company}. We found no open California business accounts under that exact name in our snapshot.
+
+That does not always mean there is nothing. Business money is often filed under a former name, a DBA, a company that was merged or acquired, or a misspelling, and the State's file changes daily.
+
+We can run the full sweep: every former name, DBA and subsidiary you give us, checked against the live State records. It costs $0 up front, and $0 if we find nothing. If we find money and the State pays you, our fee is {pc}% of what you recover (California caps it at 10%, CCP section 1582).
+
+Tell us your former names and DBAs here (60 seconds, no payment, no SSN):
+{link}
+
+Or reply to this email with them.
+
+Recover Cash, operated by {OPERATOR}  |  {SUPPORT}
+We are a private company, not the State of California. Reply STOP and we will not email you again.
 """
     elif source.startswith('state:') or source == 'alerts':
         subj = 'Your request to Recover Cash'
@@ -392,6 +428,50 @@ Recover Cash, operated by {OPERATOR}
     else:
         return
     send_mail(email, subj, txt)
+
+def start_page(company, email, tier):
+    pct = TIER_PCT.get(tier, 0.10); pc = int(round(pct * 100))
+    tot = sum(r['balance'] for r in match_rows(company)) if company else 0
+    head = f"Claim the {money(tot)} for {esc(company)}" if tot else "Start your claim"
+    body = f"""<div class=hero><div class=wrap><h1>{head}</h1><p class=sub>Tell us who signs for the company. No payment, no SSN, no bank login. Nothing is owed unless the State pays you.</p></div></div>
+<section><div class=wrap><div class=card><form method=post action="/start"><input type=hidden name=tier value="{esc(tier,True)}"><input type=hidden name=source value="start">
+<div class=lf style="flex-direction:column;gap:10px"><input name=company placeholder="Business name" value="{esc(company,True)}" required>
+<input name=contact placeholder="Your name" required><input name=title placeholder="Your title (owner, CEO, CFO...)" required>
+<input name=email type=email placeholder="Work email" value="{esc(email,True)}" required><input name=phone placeholder="Phone (optional)">
+<textarea name=note rows=3 placeholder="Former names, DBAs, mergers or subsidiaries (optional, helps us find more)" style="padding:12px;border:1px solid var(--line,#ccd);border-radius:8px;font:inherit"></textarea>
+<label style="font-size:14px"><input type=checkbox name=auth value=1 required> I am an owner or officer of this business, or authorized to act for it.</label>
+<input name=website style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off>
+<button class=btn>Send me the agreement to review</button></div>
+<p class=micro style="color:var(--muted)">What happens next: we email you a written agreement that lists every property, its amount and who holds it. You sign only after you have read it. Our fee is {pc}% of what the State actually pays you (California caps it at 10%, CCP section 1582). Prefer to file yourself? It is free at <a href="{OFFICIAL}">claimit.ca.gov</a>.</p></form></div></div></section>"""
+    return layout(f'Start your claim | {BRAND}', 'Start your claim', body, '/start')
+
+def start_thanks(email):
+    body = f"""<div class=hero><div class=wrap><h1>Got it. <em>Check your inbox.</em></h1><p class=sub>We sent a confirmation to {esc(email)}. You will receive the written agreement and property disclosure there. Nothing is owed until the State pays you.</p></div></div>"""
+    return layout(f'Request received | {BRAND}', 'Request received', body, '/start')
+
+def start_flow(form):
+    g = lambda k, n=200: form.get(k, [''])[0].strip()[:n]
+    company, email, contact = g('company'), g('email'), g('contact')
+    n, tot, report = match_report(company) if company else (0, 0.0, '')
+    send_mail(SUPPORT, f'[START] {company[:50]} {money(tot) if n else ""} {email}',
+              f"READY FOR AGREEMENT\ncompany={company}\ncontact={contact} ({g('title')})\nemail={email}\nphone={g('phone')}\ntier={g('tier')}\nnote={g('note', 400)}\nauthorized={g('auth')}\nmatches={n} total={tot:.0f}\n\n{report}", reply_to=email)
+    pct = TIER_PCT.get(g('tier'), 0.10)
+    send_mail(email, f'Received: your claim request for {company[:50]}',
+f"""Hi {contact.split(' ')[0] if contact else ''},
+
+We have your request for {company}. Next:
+
+  1. We verify which of the {n if n else 'possible'} match(es) belong to your company{' (' + money(tot) + ' in total)' if n else ''}.
+  2. We send you a written agreement that lists each property, its amount and who holds it, with the State Controller's address where you can claim it directly. You sign only after you have read it.
+  3. We prepare the claim packet and tell you exactly which proof-of-ownership documents are needed.
+
+Our fee is {int(round(pct*100))}% of what the State pays you, and only after it pays (California caps it at 10%, CCP section 1582). You never pay before that.
+
+If you have former names, DBAs or old addresses, reply with them and we will include them in the search.
+
+Recover Cash, operated by {OPERATOR}  |  {SUPPORT}
+We are a private company, not the State of California. Reply STOP and we will not email you again.
+""", reply_to=SUPPORT)
 
 # ---------- server ----------
 class H(BaseHTTPRequestHandler):
@@ -418,6 +498,15 @@ class H(BaseHTTPRequestHandler):
             else:
                 threading.Thread(target=lambda: send_mail(SUPPORT, '[LEAD+] details ' + email, 'phone=%s\nnote=%s\nemail=%s' % (form.get('phone',[''])[0][:60], form.get('note',[''])[0][:300], email)), daemon=True).start()
             return self.send(thanks(email, form.get('source', [''])[0]))
+        if path == '/start':
+            if not EMAIL.match(email):
+                return self.send(layout('Check your email', '', '<div class=wrap style="padding:60px 20px"><h2>That email does not look right.</h2><p><a href="javascript:history.back()">Go back</a></p></div>'), code=400)
+            if form.get('website', [''])[0]:
+                return self.send(start_thanks(email))
+            form['source'] = ['start']
+            save_lead(form)
+            threading.Thread(target=start_flow, args=(form,), daemon=True).start()
+            return self.send(start_thanks(email))
         self.send('not found', 'text/plain', 404)
 
     def do_GET(self):
@@ -425,6 +514,8 @@ class H(BaseHTTPRequestHandler):
         host = self.headers.get('Host', 'localhost'); proto = self.headers.get('X-Forwarded-Proto', 'http')
         if p in ('/', '/business', '/scan'):
             self.send(home(q.get('name', '').strip()[:120], q.get('city', '').strip()[:60]))
+        elif p == '/start':
+            self.send(start_page(q.get('c', '')[:120], q.get('e', '')[:120], q.get('t', 'managed')[:12]))
         elif p == '/states':
             self.send(states_index())
         elif p.startswith('/state/') and p[7:] in BY_SLUG:
