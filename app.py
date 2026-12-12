@@ -325,7 +325,8 @@ def send_mail(to, subject, text, reply_to=None):
     if _sent_today[0] >= DAILY_CAP:
         print('MAIL cap hit', flush=True); return 'cap'
     _sent_today[0] += 1
-    body = {'from': frm, 'to': [to], 'reply_to': reply_to or SUPPORT, 'subject': subject, 'text': text}
+    body = {'from': frm, 'to': [to], 'reply_to': reply_to or SUPPORT, 'subject': subject, 'text': text,
+            'headers': {'List-Unsubscribe': f'<mailto:{SUPPORT}?subject=unsubscribe>'}}
     req = urllib.request.Request('https://api.resend.com/emails', json.dumps(body).encode(),
         {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json', 'User-Agent': 'recovercash-claim/1.0'})
     try:
@@ -531,6 +532,8 @@ class H(BaseHTTPRequestHandler):
                       ''.join(f'<url><loc>{proto}://{host}{x}</loc></url>' for x in urls) + '</urlset>', 'application/xml')
         elif p == '/healthz':
             self.send('ok', 'text/plain')
+        elif p == '/_mailcheck':
+            self.send(json.dumps({'key_set': bool(_env('RESEND_API_KEY')), 'from': _env('FROM_ADDR'), 'reply_to': SUPPORT, 'dry_flag': bool(os.environ.get('MAIL_DRY'))}), 'application/json')
         else:
             self.send(layout('Not found', '', '<div class=wrap style="padding:60px 20px"><h2>Page not found</h2><a href="/">Back to the scanner</a></div>'), code=404)
 
