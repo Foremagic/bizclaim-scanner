@@ -137,11 +137,30 @@ def layout(title, desc, body, path='/', jsonld=''):
     return f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name=description content="{esc(desc,True)}">
 <meta property=og:title content="{esc(title,True)}"><meta property=og:description content="{esc(desc,True)}"><meta property=og:type content=website>
-<link rel=canonical href="{esc(path,True)}">{jsonld}<style>{CSS}</style>
+<link rel=canonical href="https://claim.recovercash.org{esc(path,True)}"><meta property=og:url content="https://claim.recovercash.org{esc(path,True)}"><meta name=twitter:card content=summary>{jsonld}<style>{CSS}</style>
 <nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
 {body.replace('<input type=hidden name=source','<input name=website value="" style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off aria-hidden=true><input type=hidden name=source')}
-<footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
+<footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
 </html>"""
+
+
+def legal_page(kind):
+    if kind == 'privacy':
+        t = 'Privacy Policy'
+        b = f"""<h2>Privacy Policy</h2><p>{BRAND} is operated by {OPERATOR}, a private company. We are not the State of California or any state agency.</p>
+<h3>What we collect</h3><p>Only what you type: your name, work email, company name, and your agreement to our terms. If you scan a letter QR code we also log which letter code was scanned, and basic page-visit events. We never ask for a Social Security number, bank login, or payment details.</p>
+<h3>How we use it</h3><p>To check which unclaimed property is listed under your company in public State Controller records, to email you the written agreement, and to prepare and file a claim if you sign. We do not sell your information.</p>
+<h3>Sharing</h3><p>We share information with the State Controller only as needed to file a claim you authorized, and with email and hosting providers that process it for us.</p>
+<h3>Your choices</h3><p>Email {SUPPORT} to see, correct or delete your information, or to stop all contact. We honor opt-outs promptly.</p>"""
+    else:
+        t = 'Terms of Service'
+        b = f"""<h2>Terms of Service</h2><p>{BRAND} is operated by {OPERATOR}. We are a private company and are not affiliated with the State of California.</p>
+<h3>Free to do yourself</h3><p>You can search and claim unclaimed property directly and free at <a href="{OFFICIAL}">{OFFICIAL}</a>. We offer a service that does the work for you.</p>
+<h3>Fee</h3><p>You pay nothing unless the State pays you. If it does, our fee is the percentage stated in your written agreement (never more than the 10% cap in California Code of Civil Procedure section 1582), calculated on the amount the State actually pays. The fee is due only after payment is received.</p>
+<h3>Agreement</h3><p>A claim is filed only after you receive and sign a written agreement listing the properties. Scanning a code or submitting the short form does not create a fee obligation.</p>
+<h3>No guarantee</h3><p>The State decides each claim. Listed amounts come from public records and are not a guarantee of payment.</p>
+<h3>Contact</h3><p>{SUPPORT} &middot; {ADDRESS}</p>"""
+    return layout(t + ' | ' + BRAND, t + ' for ' + BRAND, '<div class=wrap style="padding:40px 20px;max-width:760px">' + b + '</div>', '/' + kind)
 
 def faq_jsonld():
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -620,6 +639,8 @@ class H(BaseHTTPRequestHandler):
             self.send(start_page(comp, '', 'managed', ref=code.upper()))
         elif p == '/agree':
             self.send(agree_page(q.get('k', '')))
+        elif p in ('/privacy', '/terms'):
+            self.send(legal_page(p[1:]))
         elif p == '/states':
             self.send(states_index())
         elif p.startswith('/state/') and p[7:] in BY_SLUG:
@@ -627,9 +648,9 @@ class H(BaseHTTPRequestHandler):
         elif p == '/api/search':
             self.send(json.dumps(search(q.get('name', ''), q.get('city', ''), q.get('zip', ''))), 'application/json')
         elif p == '/robots.txt':
-            self.send(f'User-agent: *\nAllow: /\nSitemap: {proto}://{host}/sitemap.xml\n', 'text/plain')
+            self.send(f'User-agent: *\nAllow: /\nDisallow: /l/\nDisallow: /agree\nDisallow: /api/\nSitemap: {proto}://{host}/sitemap.xml\n', 'text/plain')
         elif p == '/sitemap.xml':
-            urls = ['/', '/states'] + [f"/state/{s['slug']}" for s in STATES]
+            urls = ['/', '/states', '/privacy', '/terms'] + [f"/state/{s['slug']}" for s in STATES]
             self.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
                       ''.join(f'<url><loc>{proto}://{host}{x}</loc></url>' for x in urls) + '</urlset>', 'application/xml')
         elif p == '/healthz':
