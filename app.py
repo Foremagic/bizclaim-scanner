@@ -532,8 +532,6 @@ class H(BaseHTTPRequestHandler):
                       ''.join(f'<url><loc>{proto}://{host}{x}</loc></url>' for x in urls) + '</urlset>', 'application/xml')
         elif p == '/healthz':
             self.send('ok', 'text/plain')
-        elif p == '/_mailcheck':
-            self.send(json.dumps({'key_set': bool(_env('RESEND_API_KEY')), 'from': _env('FROM_ADDR'), 'reply_to': SUPPORT, 'dry_flag': bool(os.environ.get('MAIL_DRY'))}), 'application/json')
         else:
             self.send(layout('Not found', '', '<div class=wrap style="padding:60px 20px"><h2>Page not found</h2><a href="/">Back to the scanner</a></div>'), code=404)
 
