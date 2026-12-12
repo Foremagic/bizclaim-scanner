@@ -458,13 +458,14 @@ def start_flow(form):
     send_mail(SUPPORT, f'[START] {company[:50]} {money(tot) if n else ""} {email}',
               f"READY FOR AGREEMENT\ncompany={company}\ncontact={contact} ({g('title')})\nemail={email}\nphone={g('phone')}\ntier={g('tier')}\nnote={g('note', 400)}\nauthorized={g('auth')}\nmatches={n} total={tot:.0f}\n\n{report}", reply_to=email)
     pct = TIER_PCT.get(g('tier'), 0.10)
-    send_mail(email, f'Received: your claim request for {company[:50]}',
+    agree_link = f"{BASE}/agree?k={make_token({'c': company, 'n': contact, 't': g('title'), 'e': email, 'tier': g('tier') or 'managed', 'ts': int(time.time())})}" if n else '(we are verifying your match and will send it shortly)'
+    send_mail(email, f'Your agreement to review: {company[:50]}' if n else f'Received: your claim request for {company[:50]}',
 f"""Hi {contact.split(' ')[0] if contact else ''},
 
 We have your request for {company}. Next:
 
-  1. We verify which of the {n if n else 'possible'} match(es) belong to your company{' (' + money(tot) + ' in total)' if n else ''}.
-  2. We send you a written agreement that lists each property, its amount and who holds it, with the State Controller's address where you can claim it directly. You sign only after you have read it.
+  1. Review your written agreement and disclosure here. It lists each property, its amount, who reported it and the State Controller's address where you can claim it directly: {agree_link}
+  2. If you agree, type your name to sign. You sign only after reading it.
   3. We prepare the claim packet and tell you exactly which proof-of-ownership documents are needed.
 
 Our fee is {int(round(pct*100))}% of what the State pays you, and only after it pays (California caps it at 10%, CCP section 1582). You never pay before that.
@@ -475,6 +476,81 @@ Recover Cash, operated by {OPERATOR}  |  {ADDRESS}  |  {SUPPORT}
 We are a private company, not the State of California. Reply STOP and we will not email you again.
 """, reply_to=SUPPORT)
 
+
+# ---------- agreement + e-sign (CCP 1582) ----------
+import hmac, hashlib, base64
+SCO_ADDR = "State Controller's Office, Unclaimed Property Division, P.O. Box 942850, Sacramento, CA 94250-5873"
+
+def _secret(): return (_env('RESEND_API_KEY') or 'dev-secret').encode()
+def make_token(d):
+    raw = base64.urlsafe_b64encode(json.dumps(d, separators=(',', ':')).encode()).decode().rstrip('=')
+    return raw + '.' + hmac.new(_secret(), raw.encode(), hashlib.sha256).hexdigest()[:32]
+def read_token(k):
+    try:
+        raw, sig = k.rsplit('.', 1)
+        if not hmac.compare_digest(sig, hmac.new(_secret(), raw.encode(), hashlib.sha256).hexdigest()[:32]): return None
+        d = json.loads(base64.urlsafe_b64decode(raw + '=' * (-len(raw) % 4)))
+        return d if time.time() - d.get('ts', 0) < 30 * 86400 else None
+    except Exception:
+        return None
+
+def agreement_text(company, contact, title, tier):
+    pct = TIER_PCT.get(tier, 0.10); pc = int(round(pct * 100))
+    rows = match_rows(company)[:40]; tot = sum(r['balance'] for r in rows)
+    sched = '\n'.join(f"  {i+1}. {r['owner']} | {money(r['balance'])} | {_label(r['type'])} | reported by {r['holder'] or 'unknown'} | property ID {r['property_id']}" for i, r in enumerate(rows)) or '  (no properties matched; this agreement cannot be signed)'
+    return f"""PROPERTY RECOVERY SERVICES AGREEMENT AND DISCLOSURE
+(California Code of Civil Procedure section 1582)
+
+Provider: Recover Cash, operated by {OPERATOR}, {ADDRESS} ("Provider"), {SUPPORT}
+Owner: {company}, represented by {contact}, {title} ("Owner")
+
+PART 1. DISCLOSURE (read before signing)
+a) Nature and value of the property. The California State Controller's Office lists the unclaimed property in Schedule A below, with a combined listed value of {money(tot)} (as shown in the Controller's public file; the amounts and the owner match are not verified until the Controller approves a claim).
+b) The Controller is in possession of this property. It is held by the State of California, not by Provider.
+c) You can claim this property directly from the Controller at no cost, online at {OFFICIAL} or by mail to: {SCO_ADDR}. Phone: (800) 992-4647. Provider is a private company, not the State of California or any state agency.
+
+SCHEDULE A: properties listed to the Owner's name
+{sched}
+
+PART 2. AGREEMENT
+1. Services. Provider will confirm which Schedule A properties belong to Owner, prepare Owner's claim forms and a list of required proof-of-ownership documents, {'submit and track the claim, and respond to State requests for information' if tier != 'assist' else 'and give Owner instructions to sign and file the packet'}. Owner decides what is filed and signs all claim forms. Provider does not give legal or tax advice.
+2. Fee. Owner pays Provider {pc}% of the amount the Controller actually pays Owner on Schedule A properties ("Recovered Amount"). This is below the 10% maximum allowed by section 1582. No fee is owed on any amount the Controller does not pay.
+3. When fee is due. No fee or other compensation of any kind is owed before the Controller approves the claim and pays the property to Owner. Provider will invoice Owner after payment; payment is due within 14 days of the invoice.
+4. No upfront charges. Provider charges no retainer, setup, filing or expense fee. Owner reimburses nothing if the claim is denied.
+5. Owner's statements. Owner states that the signer is an owner, officer or authorized representative of the Owner, that the Schedule A properties belong to the Owner (or its predecessor), and that Owner has not assigned them to anyone else. Owner will give Provider truthful information.
+6. Cancellation. Owner may cancel by emailing {SUPPORT} at any time before the Controller pays; no fee is owed on a cancelled claim that Owner then files directly. Owner will tell Provider if the Controller pays a claim filed by anyone other than Provider for these properties.
+7. No guarantee. The Controller decides each claim and may deny or reduce it. Processing for business claims can take up to 180 days.
+8. Additional properties. Properties located later for Owner's former names or subsidiaries are covered only if Owner approves them in writing (email suffices) and receives the same disclosure for them.
+9. Privacy. Provider uses Owner's information only to perform this agreement and will not sell it. Provider will not ask for an SSN or bank login.
+10. Law. This agreement is governed by California law. Owner may at any time assert that the compensation is excessive or unjust (section 1582(a)(3)).
+"""
+
+def agree_page(tok):
+    d = read_token(tok)
+    if not d: return layout('Link expired', '', '<div class=wrap style="padding:60px 20px"><h2>This agreement link is invalid or expired.</h2><p>Email ' + SUPPORT + ' and we will send a new one.</p></div>')
+    txt = agreement_text(d['c'], d['n'], d['t'], d['tier'])
+    body = f"""<div class=hero><div class=wrap><h1>Review your agreement</h1><p class=sub>Read the disclosure first. Nothing is owed unless the State pays you. You can still claim it yourself for free at <a href="{OFFICIAL}">claimit.ca.gov</a>.</p></div></div>
+<section><div class=wrap><div class=card><pre style="white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.5">{esc(txt)}</pre>
+<form method=post action="/sign"><input type=hidden name=k value="{esc(tok, True)}">
+<div class=lf style="flex-direction:column;gap:10px"><input name=signer placeholder="Type your full legal name to sign" required>
+<label style="font-size:14px"><input type=checkbox name=agree value=1 required> I have read the disclosure and agreement above, I am authorized to sign for {esc(d['c'])}, and I agree to be bound by it.</label>
+<button class=btn>Sign agreement</button></div></form></div></div></section>"""
+    return layout(f'Agreement | {BRAND}', 'Agreement', body, '/agree')
+
+def sign_flow(form, ip, ua):
+    d = read_token(form.get('k', [''])[0]); signer = form.get('signer', [''])[0].strip()[:120]
+    if not d or not signer or form.get('agree', [''])[0] != '1': return None
+    txt = agreement_text(d['c'], d['n'], d['t'], d['tier'])
+    stamp = time.strftime('%F %T UTC', time.gmtime())
+    rec = f"{txt}\nELECTRONIC SIGNATURE\nSigned by: {signer} on behalf of {d['c']}\nTitle on file: {d['t']}\nDate/time: {stamp}\nEmail: {d['e']}\nIP: {ip}\nUser-agent: {ua[:120]}\nSigned after viewing the disclosure at {BASE}/agree.\n"
+    send_mail(SUPPORT, f"[SIGNED] {d['c'][:50]} {d['e']}", rec, reply_to=d['e'])
+    send_mail(d['e'], f"Your signed agreement: {d['c'][:50]}", f"Thank you, {signer.split(' ')[0]}. Your signed copy is below. Next we prepare your claim packet and email you the exact documents needed. You owe nothing unless and until the State pays you.\n\n{rec}\n\nRecover Cash, operated by {OPERATOR}  |  {ADDRESS}  |  {SUPPORT}\n", reply_to=SUPPORT)
+    return d
+
+def signed_page(d):
+    body = f"""<div class=hero><div class=wrap><h1>Signed. <em>Next: your claim packet.</em></h1><p class=sub>A signed copy is on its way to {esc(d['e'])}. We will email the exact proof-of-ownership documents the State needs for {esc(d['c'])}. Nothing is owed unless the State pays you.</p></div></div>"""
+    return layout(f'Signed | {BRAND}', 'Signed', body, '/agree')
+
 # ---------- server ----------
 class H(BaseHTTPRequestHandler):
     def send(self, data, ct='text/html; charset=utf-8', code=200):
@@ -484,7 +560,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(data)
 
     def do_POST(self):
-        n = int(self.headers.get('Content-Length', 0)); form = parse_qs(self.rfile.read(min(n, 6000)).decode())
+        n = int(self.headers.get('Content-Length', 0)); form = parse_qs(self.rfile.read(min(n, 8000)).decode())
         path = urlparse(self.path).path
         email = form.get('email', [''])[0].strip()
         if path in ('/lead', '/lead/more'):
@@ -500,6 +576,9 @@ class H(BaseHTTPRequestHandler):
             else:
                 threading.Thread(target=lambda: send_mail(SUPPORT, '[LEAD+] details ' + email, 'phone=%s\nnote=%s\nemail=%s' % (form.get('phone',[''])[0][:60], form.get('note',[''])[0][:300], email)), daemon=True).start()
             return self.send(thanks(email, form.get('source', [''])[0]))
+        if path == '/sign':
+            d = sign_flow(form, self.headers.get('X-Forwarded-For', self.client_address[0]).split(',')[0].strip(), self.headers.get('User-Agent', ''))
+            return self.send(signed_page(d) if d else layout('Cannot sign', '', '<div class=wrap style="padding:60px 20px"><h2>We could not record that signature.</h2><p>Please go back, type your name and tick the box, or email ' + SUPPORT + '.</p></div>'), code=200 if d else 400)
         if path == '/start':
             if not EMAIL.match(email):
                 return self.send(layout('Check your email', '', '<div class=wrap style="padding:60px 20px"><h2>That email does not look right.</h2><p><a href="javascript:history.back()">Go back</a></p></div>'), code=400)
@@ -518,6 +597,8 @@ class H(BaseHTTPRequestHandler):
             self.send(home(q.get('name', '').strip()[:120], q.get('city', '').strip()[:60]))
         elif p == '/start':
             self.send(start_page(q.get('c', '')[:120], q.get('e', '')[:120], q.get('t', 'managed')[:12]))
+        elif p == '/agree':
+            self.send(agree_page(q.get('k', '')))
         elif p == '/states':
             self.send(states_index())
         elif p.startswith('/state/') and p[7:] in BY_SLUG:
