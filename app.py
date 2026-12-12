@@ -435,6 +435,16 @@ def start_page(company, email, tier, ref=''):
     pct = TIER_PCT.get(tier, 0.10); pc = int(round(pct * 100))
     tot = sum(r['balance'] for r in match_rows(company)) if company else 0
     head = f"Claim the {money(tot)} for {esc(company)}" if tot else "Start your claim"
+    if ref and company:
+        body = f"""<div class=hero><div class=wrap><h1>{head}</h1><p class=sub>Two fields and you are done. We email you the written agreement listing every property. You sign only after you read it. You pay nothing unless the State pays you.</p></div></div>
+<section><div class=wrap><div class=card><form method=post action="/start"><input type=hidden name=tier value="{esc(tier,True)}"><input type=hidden name=source value="start"><input type=hidden name=ref value="{esc(ref,True)}"><input type=hidden name=company value="{esc(company,True)}">
+<div class=lf style="flex-direction:column;gap:12px"><input name=contact placeholder="Your name" autocomplete="name" required style="font-size:18px;padding:14px">
+<input name=email type=email placeholder="Work email" autocomplete="email" required style="font-size:18px;padding:14px">
+<label style="font-size:15px"><input type=checkbox name=auth value=1 required> I am an owner or officer of {esc(company)}, or authorized to act for it.</label>
+<input name=website style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off>
+<button class=btn style="font-size:19px;padding:16px">Send me the agreement</button></div>
+<p class=micro style="color:var(--muted)">Our fee is {pc}% of what the State actually pays you, and only then (California caps it at 10%, CCP section 1582). Prefer to file yourself? It is free at <a href="{OFFICIAL}">claimit.ca.gov</a>. We are a private company, not the State.</p></form></div></div></section>"""
+        return layout(f'Claim for {company[:40]} | {BRAND}', 'Start your claim', body, '/start')
     body = f"""<div class=hero><div class=wrap><h1>{head}</h1><p class=sub>Tell us who signs for the company. No payment, no SSN, no bank login. Nothing is owed unless the State pays you.</p></div></div>
 <section><div class=wrap><div class=card><form method=post action="/start"><input type=hidden name=tier value="{esc(tier,True)}"><input type=hidden name=source value="start"><input type=hidden name=ref value="{esc(ref,True)}">
 <div class=lf style="flex-direction:column;gap:10px"><input name=company placeholder="Business name" value="{esc(company,True)}" required>
