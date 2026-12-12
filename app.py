@@ -15,6 +15,7 @@ OFFICIAL = 'https://claimit.ca.gov'
 BRAND = 'Recover Cash'
 OPERATOR = 'BaaSx Inc.'
 SUPPORT = 'support@recovercash.org'
+ADDRESS = '447 Sutter St, Ste 506 PMB 1151, San Francisco, CA 94108'
 LEADS = os.path.join(HERE, 'leads.csv')
 EVENTS = os.path.join(HERE, 'events.csv')
 STATES = json.load(open(os.path.join(HERE, 'states.json')))['states']
@@ -139,7 +140,7 @@ def layout(title, desc, body, path='/', jsonld=''):
 <link rel=canonical href="{esc(path,True)}">{jsonld}<style>{CSS}</style>
 <nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
 {body.replace('<input type=hidden name=source','<input name=website value="" style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off aria-hidden=true><input type=hidden name=source')}
-<footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
+<footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
 </html>"""
 
 def faq_jsonld():
@@ -393,7 +394,7 @@ If you would rather file it yourself, that is free at claimit.ca.gov. Either way
 
 A name match is not proof of ownership; we verify each one before anything is filed.
 
-Recover Cash, operated by {OPERATOR}  |  {SUPPORT}
+Recover Cash, operated by {OPERATOR}  |  {ADDRESS}  |  {SUPPORT}
 We are a private company, not the State of California. Reply STOP and we will not email you again.
 """
         else:
@@ -411,7 +412,7 @@ Tell us your former names and DBAs here (60 seconds, no payment, no SSN):
 
 Or reply to this email with them.
 
-Recover Cash, operated by {OPERATOR}  |  {SUPPORT}
+Recover Cash, operated by {OPERATOR}  |  {ADDRESS}  |  {SUPPORT}
 We are a private company, not the State of California. Reply STOP and we will not email you again.
 """
     elif source.startswith('state:') or source == 'alerts':
@@ -422,7 +423,7 @@ Thanks for your request ({source}). Searching and claiming unclaimed property is
 
 Reply "stop" and we will not email you again.
 
-Recover Cash, operated by {OPERATOR}
+Recover Cash, operated by {OPERATOR}  |  {ADDRESS}
 {SUPPORT}
 """
     else:
@@ -469,7 +470,7 @@ Our fee is {int(round(pct*100))}% of what the State pays you, and only after it 
 
 If you have former names, DBAs or old addresses, reply with them and we will include them in the search.
 
-Recover Cash, operated by {OPERATOR}  |  {SUPPORT}
+Recover Cash, operated by {OPERATOR}  |  {ADDRESS}  |  {SUPPORT}
 We are a private company, not the State of California. Reply STOP and we will not email you again.
 """, reply_to=SUPPORT)
 
