@@ -135,7 +135,7 @@ footer{background:var(--navy);color:#9db4cb;padding:30px 0;font-size:.84rem}foot
 
 def layout(title, desc, body, path='/', jsonld=''):
     return f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>{esc(title)}</title><meta name=description content="{esc(desc,True)}">
+<meta name="google-site-verification" content="8MZnTkLcOZrNdPeiiJmsBdI98dj32RYn-lLGYWZEy70"><title>{esc(title)}</title><meta name=description content="{esc(desc,True)}">
 <meta property=og:title content="{esc(title,True)}"><meta property=og:description content="{esc(desc,True)}"><meta property=og:type content=website>
 <link rel=canonical href="https://claim.recovercash.org{esc(path,True)}"><meta property=og:url content="https://claim.recovercash.org{esc(path,True)}"><meta name=twitter:card content=summary>{jsonld}<style>{CSS}</style>
 <nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
@@ -647,6 +647,8 @@ class H(BaseHTTPRequestHandler):
             self.send(state_page(BY_SLUG[p[7:]]))
         elif p == '/api/search':
             self.send(json.dumps(search(q.get('name', ''), q.get('city', ''), q.get('zip', ''))), 'application/json')
+        elif p == '/google34949fdfb72d79d4.html':
+            self.send('google-site-verification: google34949fdfb72d79d4.html', 'text/html')
         elif p == '/robots.txt':
             self.send(f'User-agent: *\nAllow: /\nDisallow: /l/\nDisallow: /agree\nDisallow: /api/\nSitemap: {proto}://{host}/sitemap.xml\n', 'text/plain')
         elif p == '/sitemap.xml':
