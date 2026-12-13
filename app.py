@@ -137,8 +137,8 @@ def layout(title, desc, body, path='/', jsonld=''):
     return f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="8MZnTkLcOZrNdPeiiJmsBdI98dj32RYn-lLGYWZEy70"><title>{esc(title)}</title><meta name=description content="{esc(desc,True)}">
 <meta property=og:title content="{esc(title,True)}"><meta property=og:description content="{esc(desc,True)}"><meta property=og:type content=website>
-<link rel=canonical href="https://claim.recovercash.org{esc(path,True)}"><meta property=og:url content="https://claim.recovercash.org{esc(path,True)}"><meta name=twitter:card content=summary>{jsonld}<style>{CSS}</style>
-<nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/recover">All-in-one screen</a><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
+<link rel=canonical href="https://claim.recovercash.org{esc(path,True)}"><meta property=og:url content="https://claim.recovercash.org{esc(path,True)}"><meta property=og:image content="https://claim.recovercash.org/og.png"><meta name=twitter:card content=summary_large_image><meta property=og:site_name content="Recover Cash">{jsonld}<style>{CSS}</style>
+<nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/recover">All-in-one screen</a><a href="/guides">Guides</a><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
 {body.replace('<input type=hidden name=source','<input name=website value="" style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off aria-hidden=true><input type=hidden name=source')}
 <footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. <a href="/guides">Guides</a> &middot; <a href="/cities">Cities</a> &middot; <a href="/companies">Largest balances</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
 </html>"""
@@ -839,6 +839,80 @@ _g('what-business-unclaimed-property-is-made-of',
 <h2>Examples</h2><ul><li><b>Vendor checks:</b> a payment sent to an old address and never cashed.</li><li><b>Credit balances:</b> a supplier owes you a refund after an overpayment.</li><li><b>Premium refunds:</b> an insurer returns part of a premium.</li><li><b>Checking accounts:</b> a closed or forgotten account.</li></ul>
 <p>Check yours with the <a href="/">free scan</a>, or <a href="/recover">screen for other money your business may be owed</a>.</p>""")
 
+
+# ---- all-in-one category guides (informational; free routes first; we perform only CA unclaimed property) ----
+_REC = '<div class=card style="margin:20px 0"><b>Not sure what applies to your business?</b> Tick what fits on the <a href="/recover">free one-page screen</a> and we email a checklist with the free official route for each item. No SSN, no bank login.</div>'
+_DISC = '<p class=micro>General information, not legal, tax or financial advice. Programs, windows and deadlines change; confirm current terms with the provider. We only perform California unclaimed-property claims; for everything else this page points to free routes you can use yourself.</p>'
+
+_g('business-money-recovery-checklist',
+   'Business Money Recovery Checklist: 8 Places Your Company May Be Owed Money',
+   'A practical checklist for owners and bookkeepers: unclaimed property, Amazon FBA reimbursements, carrier refunds, chargebacks, processing fees, utility errors, tax credits and settlements.',
+   [('Where can a small business find money it is owed?', 'Common sources are state unclaimed property, marketplace reimbursements (such as Amazon FBA), carrier late-delivery and billing credits, winnable card chargebacks, overpaid processing fees, utility billing errors, tax credits and class-action settlements.')],
+   lambda: f"""<p>Most businesses leave money on the table because each source lives in a different system and nobody owns the checking. Work this list once a quarter. Every item has a free do-it-yourself route.</p>
+<ol><li><b><a href="/guides/how-to-claim-california-unclaimed-property-for-a-business">State unclaimed property.</a></b> Old vendor checks, deposits and refunds held by the State. Free search at your state's official site (<a href="/states">all states</a>).</li>
+<li><b><a href="/guides/amazon-fba-reimbursement-claims-guide">Amazon FBA reimbursements.</a></b> Lost or damaged inventory and fee errors.</li>
+<li><b><a href="/guides/ups-fedex-late-delivery-refunds-for-businesses">Parcel carrier refunds.</a></b> Late deliveries and billing adjustments.</li>
+<li><b><a href="/guides/how-to-fight-a-card-chargeback-as-a-merchant">Card chargebacks.</a></b> Disputes you can contest with evidence before the deadline.</li>
+<li><b><a href="/guides/audit-your-merchant-processing-fees">Processing fees.</a></b> Statement fees that do not match your contract.</li>
+<li><b>Utility and telecom billing.</b> Wrong rate class, wrong taxes, or a tax exemption you qualify for and do not use. Ask the provider to audit the account.</li>
+<li><b><a href="/guides/small-business-rd-tax-credit-basics">Tax credits and overpayments.</a></b> R&amp;D credit, sales and use tax overpayments. A CPA's job.</li>
+<li><b>Class-action settlements.</b> Open settlements with business claim deadlines. See the open list on the <a href="/">home page</a>.</li></ol>{_REC}{_DISC}""")
+
+_g('amazon-fba-reimbursement-claims-guide',
+   'Amazon FBA Reimbursements: How Sellers Find and Claim Money Amazon Owes',
+   'Lost inventory, damaged units, inbound shipment shortages and fee errors can all be reimbursable. How to check yourself in Seller Central, and what audit firms do.',
+   [('Does Amazon automatically reimburse FBA sellers for lost inventory?', 'Amazon reimburses many lost and damaged units automatically, but not all of them. Sellers can compare their own records with the Reimbursements report and open a case for the gaps.'),
+    ('Do I need a paid service to get FBA reimbursements?', 'No. Seller Central has the reports and the case tools. Audit services automate the comparison and usually charge a share of what they recover.')],
+   lambda: f"""<p>Amazon's fulfillment network handles a lot of units, and some get lost, damaged or measured wrongly. Amazon reimburses many of these on its own, but not all. The gap is where sellers can recover money. Amazon's rules and claim windows change, so check the current FBA reimbursement policy in Seller Central Help before relying on any time limit.</p>
+<h2>What is commonly reimbursable</h2><ul><li>Inventory lost or damaged in a fulfillment center.</li><li>Inbound shipments where received units are fewer than what you sent.</li><li>Customer returns that were never returned to inventory or were refunded without the item coming back.</li><li>Fee errors, such as a wrong item size or weight tier that made fees too high.</li></ul>
+<h2>How to check it yourself (free)</h2><ol><li>In Seller Central, open the reimbursement and inventory adjustment reports under Reports &gt; Fulfillment.</li><li>Compare what you shipped against what was received and what was reimbursed.</li><li>For gaps, open a support case with your shipment ID, SKU counts and proof such as invoices.</li><li>Keep invoices and shipment records. Amazon may ask for proof of cost.</li></ol>
+<h2>What paid services do</h2><p>Reimbursement audit companies connect to your account, run these comparisons automatically and file cases. They typically take a percentage of what is recovered. That can make sense at volume. If you have a few SKUs, doing it by hand once a quarter often works.</p>{_REC}{_DISC}""")
+
+_g('ups-fedex-late-delivery-refunds-for-businesses',
+   'UPS and FedEx Late Delivery Refunds for Businesses: What You Can Claim',
+   'Carrier money-back guarantees, billing adjustments and incorrect surcharges can all produce credits on a business shipping account. How to check and claim.',
+   [('Can a business get a refund for a late UPS or FedEx delivery?', 'Often, depending on the service level and your contract. Carriers publish service guarantees for certain services and have suspended or changed them at times, so check current terms in your account or contract.')],
+   lambda: f"""<p>If your business ships a lot, small carrier errors add up: deliveries that miss a guaranteed date, wrong weight or dimension adjustments, address-correction fees and surcharges that should not apply. Credits are usually claimed in the carrier's online account.</p>
+<h2>Where credits come from</h2><ul><li><b>Service guarantees.</b> Some services carry a money-back guarantee for late delivery. Carriers have suspended or changed these before, so verify the current terms for your service and contract.</li><li><b>Billing adjustments.</b> Weight and dimension re-measurements, residential or delivery-area surcharges, and duplicate charges.</li><li><b>Contract terms.</b> Negotiated accounts may have their own claim rules.</li></ul>
+<h2>Do it yourself</h2><ol><li>Export 3 to 6 months of invoices from your carrier account.</li><li>Filter for shipments that arrived after the promised date, and for adjustments and surcharges.</li><li>File the guarantee or billing-dispute claim in your account within the carrier's stated window.</li><li>Keep tracking and proof-of-delivery records.</li></ol>
+<h2>Audit firms</h2><p>Parcel audit services do this at scale, usually for a share of recoveries. They fit businesses with significant monthly parcel spend.</p>{_REC}{_DISC}""")
+
+_g('how-to-fight-a-card-chargeback-as-a-merchant',
+   'How to Fight a Card Chargeback as a Merchant: A Practical Checklist',
+   'Respond before the deadline, with the right evidence. What to gather, how to submit in your processor dashboard and when not to fight.',
+   [('How do I win a chargeback dispute as a merchant?', 'Respond inside the deadline set by your processor, and submit evidence that matches the reason code: proof of delivery, customer communication, signed terms, and receipts.'),
+    ('Is it always worth fighting a chargeback?', 'No. If the customer is right or the fee to contest exceeds the amount, accepting the loss can be cheaper.')],
+   lambda: f"""<p>A chargeback pulls the money back from your account and often adds a fee. You can contest many of them. Deadlines vary by processor and card network, and they are short, so respond in your dashboard as soon as the notice arrives.</p>
+<h2>Steps</h2><ol><li><b>Read the reason code.</b> Fraud, product not received, not as described and duplicate charge each need different evidence.</li><li><b>Collect evidence that matches it.</b> Proof of delivery or service, order confirmation, customer emails, IP and device logs for online orders, your refund and cancellation policy and proof the customer accepted it.</li><li><b>Submit before the deadline</b> in your processor's dispute tool. Keep it short and factual.</li><li><b>Track outcomes</b> by reason code to spot a fixable pattern, such as an unclear billing descriptor.</li></ol>
+<h2>When not to fight</h2><p>If the customer is right, or the contest fee plus your time exceeds the amount, accept it and fix the cause. High dispute rates can put your account at risk, so prevention matters as much as winning.</p>
+<h2>Services</h2><p>Chargeback management services automate evidence and submission, usually for a share of recovered disputes. We do not offer this. Use your processor's tools for free first.</p>{_REC}{_DISC}""")
+
+_g('audit-your-merchant-processing-fees',
+   'How to Audit Your Merchant Processing Fees (Find Overcharges Yourself)',
+   'Statement fees are easy to misread. How to check your effective rate, spot add-on fees and compare them against your contract.',
+   [('How do I know if I am overpaying card processing fees?', 'Divide total fees by total card volume to get your effective rate, then compare it with your contract and with quotes from other processors. Look for add-on fees you did not agree to.')],
+   lambda: f"""<p>Processing statements bundle interchange, network assessments and processor markup, plus monthly and compliance fees. Small differences compound at volume.</p>
+<ol><li><b>Compute your effective rate.</b> Total fees &divide; total card volume for the month. Track it over several months.</li><li><b>Read the pricing model.</b> Flat-rate, tiered and interchange-plus statements look different. Interchange-plus shows the markup separately.</li><li><b>Hunt for add-ons.</b> PCI fees, statement fees, minimums, batch fees and gateway fees you did not expect.</li><li><b>Compare against your contract</b> line by line. Disputed fees can be raised with your processor.</li><li><b>Get competing quotes</b> with the same statement. Switching can have early termination fees, so read your agreement.</li></ol>
+<p>This is a do-it-yourself check. We do not sell processing or take a cut of savings.</p>{_REC}{_DISC}""")
+
+_g('small-business-rd-tax-credit-basics',
+   'Small Business R&D Tax Credit: Basics and When to Ask a CPA',
+   'What the federal research credit covers, who may qualify, and why this one belongs with a tax professional.',
+   [('Can a small business claim the R&D tax credit?', 'Possibly. The federal credit applies to qualified research expenses such as wages, supplies and contract research for developing or improving products, processes or software. Eligibility is technical, so ask a CPA.')],
+   lambda: f"""<p>The federal research credit rewards businesses that develop or improve products, processes or software through qualifying experimentation. It is claimed on IRS Form 6765. Some young companies can apply part of it against payroll taxes, subject to limits that change, so confirm current rules.</p>
+<h2>Commonly involved costs</h2><ul><li>Wages of employees doing the research.</li><li>Supplies used in the process.</li><li>A share of contract research costs.</li></ul>
+<h2>Why a CPA</h2><p>Eligibility depends on documentation and on a four-part test of the work. Poor records are the usual failure point. Rules on how research costs are treated for tax have changed recently, so get current advice. We do not prepare or file tax credits.</p>
+<p>Free IRS resource: <a href="https://www.irs.gov/forms-pubs/about-form-6765" rel="nofollow noopener" target=_blank>About Form 6765</a>.</p>{_REC}{_DISC}""")
+
+_g('unclaimed-property-check-for-accountants-and-bookkeepers',
+   'Unclaimed Property Check for Accountants and Bookkeepers: Add It to Your Close',
+   'A 10-minute client service: search each client in the state unclaimed property file and flag balances. A simple process and where we can help.',
+   [('Why should accountants check clients for unclaimed property?', 'Clients often have old vendor checks, deposits and refunds held by the state under former names or addresses. Finding them is a low-effort value-add during year-end or onboarding.')],
+   lambda: f"""<p>Unclaimed property is easy to miss because nobody gets a notice you read. A quick search per client is a useful value-add at onboarding, year-end or after a name change or merger.</p>
+<h2>A 10-minute process</h2><ol><li>List each client's legal names, DBAs and prior names.</li><li>Search each at the state's official site. Free. Start with <a href="/states">your states</a>.</li><li>Check for accounts that match your records, and for related entities.</li><li>Tell the client what you found and the free way to claim it.</li></ol>
+<p>For California we search the State Controller file instantly and show matches with amounts. Use our <a href="/">free scanner</a>. If your client wants help with paperwork, we prepare claims for up to 10% of what the State pays and $0 if it does not pay (written agreement; CCP &sect;1582 cap). We are not offering you or your clients anything beyond that, and we do not pay for referrals.</p>
+<p>Questions or a bulk list of clients to check? Email {SUPPORT}.</p>{_REC}{_DISC}""")
+
 def guides_index():
     li = ''.join(f'<li><a href="/guides/{k}">{esc(v[0])}</a><br><small>{esc(v[1])}</small></li>' for k, v in G.items())
     body = f'<div class=wrap style="padding:40px 20px"><h1>Business unclaimed property guides</h1><ul style="line-height:1.7">{li}</ul></div>'
@@ -952,6 +1026,8 @@ class H(BaseHTTPRequestHandler):
             self.send(json.dumps(search(q.get('name', ''), q.get('city', ''), q.get('zip', ''))), 'application/json')
         elif p == '/cdf4631d54adecc967881cf3c7a35200.txt':
             self.send('cdf4631d54adecc967881cf3c7a35200', 'text/plain')
+        elif p == '/og.png':
+            self.send(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'og.png'), 'rb').read(), 'image/png')
         elif p == '/google34949fdfb72d79d4.html':
             self.send('google-site-verification: google34949fdfb72d79d4.html', 'text/html')
         elif p == '/robots.txt':
