@@ -133,6 +133,8 @@ footer{background:var(--navy);color:#9db4cb;padding:30px 0;font-size:.84rem}foot
 @media(max-width:560px){.hero{padding:36px 0 28px}.m{grid-template-columns:1fr}.m .a,.m .id{text-align:left}.btn{width:100%}}
 """
 
+ATTR_JS = "<script>(function(){try{var p=new URLSearchParams(location.search),k='rc_utm';if(p.get('utm_source')){localStorage.setItem(k,p.get('utm_source')+':'+(p.get('utm_campaign')||''))}var v=localStorage.getItem(k);if(!v)return;document.querySelectorAll('input[name=source]').forEach(function(i){i.value=i.value+'|'+v})}catch(e){}})()</script>"
+
 def layout(title, desc, body, path='/', jsonld=''):
     return f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <meta name="google-site-verification" content="8MZnTkLcOZrNdPeiiJmsBdI98dj32RYn-lLGYWZEy70"><title>{esc(title)}</title><meta name=description content="{esc(desc,True)}">
@@ -141,7 +143,7 @@ def layout(title, desc, body, path='/', jsonld=''):
 <nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/recover">All-in-one screen</a><a href="/guides">Guides</a><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
 {body.replace('<input type=hidden name=source','<input name=website value="" style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off aria-hidden=true><input type=hidden name=source')}
 <footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. <a href="/guides">Guides</a> &middot; <a href="/cities">Cities</a> &middot; <a href="/companies">Largest balances</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
-</html>"""
+{ATTR_JS}</html>"""
 
 
 def legal_page(kind):
@@ -1064,6 +1066,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}; p = u.path.rstrip('/') or '/'
         host = self.headers.get('Host', 'localhost'); proto = self.headers.get('X-Forwarded-Proto', 'http')
+        if q.get('utm_source'): track('visit', '|'.join([q.get('utm_source','')[:30], q.get('utm_campaign','')[:60], p[:80]]))
         if p in ('/', '/business', '/scan'):
             self.send(home(q.get('name', '').strip()[:120], q.get('city', '').strip()[:60]))
         elif p == '/recover':
