@@ -138,7 +138,7 @@ def layout(title, desc, body, path='/', jsonld=''):
 <meta name="google-site-verification" content="8MZnTkLcOZrNdPeiiJmsBdI98dj32RYn-lLGYWZEy70"><title>{esc(title)}</title><meta name=description content="{esc(desc,True)}">
 <meta property=og:title content="{esc(title,True)}"><meta property=og:description content="{esc(desc,True)}"><meta property=og:type content=website>
 <link rel=canonical href="https://claim.recovercash.org{esc(path,True)}"><meta property=og:url content="https://claim.recovercash.org{esc(path,True)}"><meta name=twitter:card content=summary>{jsonld}<style>{CSS}</style>
-<nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
+<nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/recover">All-in-one screen</a><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
 {body.replace('<input type=hidden name=source','<input name=website value="" style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off aria-hidden=true><input type=hidden name=source')}
 <footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
 </html>"""
@@ -234,7 +234,7 @@ def home(name='', city=''):
     body = f"""<div class=hero><div class=wrap><h1>Is the State holding <em>money that belongs to your business?</em></h1>
 <p class=sub>Forgotten refunds, vendor checks, deposits and overpayments end up with the State. Type your company name and see matches in seconds. No signup, no SSN.</p>
 <form class=scan action="/#results"><input name=name placeholder="Your business legal name" value="{esc(name,True)}" required autofocus><input class=city name=city placeholder="City (optional)" value="{esc(city,True)}"><button class=btn onclick="this.textContent='Scanning...'">Scan free</button></form>
-<div class=micro>Free &middot; takes about 10 seconds &middot; claiming yourself is always free</div>
+<div class=micro>Free &middot; takes about 10 seconds &middot; claiming yourself is always free</div><div class=micro style="margin-top:10px">Not just unclaimed property: <a href="/recover" style="color:#fff;font-weight:700">screen for every type of recoverable money &rarr;</a></div>
 <div class=stats><div><b>{STAT_N:,}</b><span>open California business accounts</span></div><div><b>{big(STAT_TOT)}</b><span>held for businesses in California alone</span></div><div><b>$0</b><span>unless the State pays you</span></div></div></div></div>"""
     if name:
         body += results_html(name, city)
@@ -580,6 +580,59 @@ def signed_page(d):
     body = f"""<div class=hero><div class=wrap><h1>Signed. <em>Next: your claim packet.</em></h1><p class=sub>A signed copy is on its way to {esc(d['e'])}. We will email the exact proof-of-ownership documents the State needs for {esc(d['c'])}. Nothing is owed unless the State pays you.</p></div></div>"""
     return layout(f'Signed | {BRAND}', 'Signed', body, '/agree')
 
+
+# ---------- all-in-one screen ----------
+# PARTNERS: set a url ONLY after a written partner approval. While url is None we do not refer anyone; we show the free self-serve route.
+PARTNERS = {}   # e.g. {'amazon': {'name': 'SellerVault', 'url': 'https://...'}}
+CATS = [
+ ('unclaimed', 'Unclaimed property', 'Old refunds, vendor checks, deposits and overpayments the State is holding for your business.', 'Any business that has existed for a few years', 'Search the State file yourself for free. In California we can also do the whole claim for you: instant scan, 10% cap, $0 unless the State pays.', OFFICIAL, 'Official search (free)', 'Months'),
+ ('amazon', 'Amazon FBA reimbursements', 'Lost, damaged or mis-measured inventory and fee errors that Amazon owes sellers.', 'You sell on Amazon with FBA', 'Check Seller Central > Reports > Fulfillment > Reimbursements and file case claims within Amazon\'s window. Specialist audit firms charge a share of what they recover.', 'https://sellercentral.amazon.com', 'Seller Central (free, do it yourself)', 'Weeks'),
+ ('parcel', 'Parcel shipping refunds', 'Late-delivery and billing-adjustment credits from UPS, FedEx and others.', 'You ship parcels on a business account', 'Carriers publish money-back guarantees and let you claim credits in your online account. Audit firms do it for a share.', 'https://www.ups.com/us/en/support/shipping-support/money-back-guarantee', 'UPS guarantee claims (free)', 'Weeks'),
+ ('cards', 'Card chargebacks and processing fees', 'Disputes you could win back, and statement fees you may be overpaying.', 'You accept cards online or in person', 'Respond to disputes in your processor dashboard before the deadline. Compare your statement fees against your contract.', None, '', 'Weeks'),
+ ('utility', 'Utility and telecom bill errors', 'Billing errors, wrong tax or rate classes, and tax-exempt status you are not using.', 'You pay commercial power, gas, water or phone bills', 'Ask the provider to audit the account rate and any tax exemption. Audit firms work on a share of savings.', None, '', 'Months'),
+ ('tax', 'Tax credits and overpayments', 'Sales and use tax overpaid, fuel tax credits, R&amp;D credits.', 'You pay sales tax, run vehicles off-road, or build products or software', 'Ask your CPA. These are tax-professional work and we do not file them.', 'https://www.irs.gov/forms-pubs/about-form-6765', 'IRS Form 6765, R&amp;D credit (free)', 'Months'),
+ ('settle', 'Class actions and settlements', 'Open settlements with business claim deadlines.', 'You bought from the named company in the period', 'We list open ones by deadline on the home page.', '/#more', 'See open settlements', 'Varies'),
+]
+CAT_BY = {c[0]: c for c in CATS}
+
+def recover_page():
+    track('recover_view')
+    cards = ''
+    for k, t, what, who, how, url, ulabel, when in CATS:
+        mine = ' <span class="tag hot">We do this</span>' if k == 'unclaimed' else ''
+        link = f'<p><a href="{esc(url,True)}" rel="nofollow noopener" target=_blank>{ulabel}</a></p>' if url else ''
+        cards += (f'<label class=card style="display:block;cursor:pointer"><input type=checkbox name=cat value={k} style="float:right;width:22px;height:22px">'
+                  f'<span class=tag>{when} to cash</span>{mine}<h3>{t}</h3><p>{what}</p><p><b>You:</b> {who}</p><p><b>Free route:</b> {how}</p>{link}</label>')
+    body = f"""<div class=hero><div class=wrap><h1>One screen for <em>every dollar your business can recover</em></h1>
+<p class=sub>Tick what applies. We tell you what is likely owed, the free way to claim each item yourself, and, for California unclaimed property, we can do the whole claim for you at $0 unless the State pays.</p></div></div>
+<section><div class=wrap><form method=post action="/screen"><div class=money>{cards}</div>
+<div class=offer style="margin-top:20px"><h2>Get your recovery checklist</h2><p class=lead>We email a checklist for what you ticked, plus a free California unclaimed-property scan for your company. No SSN, no bank login, no fee for the checklist.</p>
+<div class=lf><input name=company placeholder="Business name" required><input name=email type=email placeholder="Work email" required><input type=hidden name=source value="screen"><input type=hidden name=tier value=""><button class=btn>Email me my checklist</button></div>
+<p class=micro style="color:var(--muted)">Only California unclaimed property is a service we perform and charge for. For the other categories we point to free official routes. If we ever refer you to a partner we will say so and say if we are paid for it.</p></div></form></div></section>"""
+    return layout(f'Business Money Recovery Screen: unclaimed property, refunds, credits | {BRAND}',
+                  'Screen your business for recoverable money: unclaimed property, Amazon and parcel refunds, chargebacks, utility errors, tax credits and settlements. Free checklist.', body, '/recover')
+
+def screen_reply(form):
+    email = form.get('email', [''])[0].strip().lower(); company = form.get('company', [''])[0].strip()
+    cats = [c for c in form.get('cat', []) if c in CAT_BY]
+    send_mail(SUPPORT, f'[LEAD] screen {company[:50]} {email}', f'source=screen\ncompany={company}\nemail={email}\ncategories={",".join(cats) or "none ticked"}')
+    if _replied.get(email, 0) > time.time() - 86400: return
+    _replied[email] = time.time()
+    n, tot, report = match_report(company) if company else (0, 0.0, '')
+    parts = []
+    for k in cats:
+        _, t, what, who, how, url, ulabel, when = CAT_BY[k]
+        plain = lambda x: re.sub(r'&amp;', '&', x)
+        link = ''
+        if url: link = f"\n  Link: {url if url.startswith('http') else BASE + url}"
+        pr = PARTNERS.get(k)
+        if pr and pr.get('url'): link += f"\n  Specialist (disclosure: we may be paid a referral fee if you sign up): {pr['name']} {pr['url']}"
+        parts.append(f"* {plain(t)} (typical time to cash: {when})\n  {plain(what)}\n  Free route: {plain(how)}{link}")
+    ca = (f"California unclaimed property: {n} possible match(es) worth {money(tot)} for {company}.\n{report}\nWe can claim these for you at $0 unless the State pays (10% cap, written agreement first): {BASE}/start?c={quote(company[:80])}&e={quote(email)}&t=managed" if n else
+          "California unclaimed property: no exact-name match in our snapshot. Money is often filed under a former name or DBA; reply with those and we will check.")
+    txt = f"Hi,\n\nHere is your recovery checklist for {company}.\n\n{ca}\n\n" + ('\n\n'.join(parts) if parts else 'You did not tick other categories; see ' + BASE + '/recover to add some.') + f"\n\nWe are a private company, not a state agency. Everything above can be done for free on your own. Reply to this email with questions; reply 'unsubscribe' to stop.\n\n{BRAND}\n{OPERATOR}\n{ADDRESS}\n"
+    send_mail(email, f'{company[:40]}: your business money-recovery checklist', txt)
+
 # ---------- server ----------
 class H(BaseHTTPRequestHandler):
     def send(self, data, ct='text/html; charset=utf-8', code=200):
@@ -605,6 +658,15 @@ class H(BaseHTTPRequestHandler):
             else:
                 threading.Thread(target=lambda: send_mail(SUPPORT, '[LEAD+] details ' + email, 'phone=%s\nnote=%s\nemail=%s' % (form.get('phone',[''])[0][:60], form.get('note',[''])[0][:300], email)), daemon=True).start()
             return self.send(thanks(email, form.get('source', [''])[0]))
+        if path == '/screen':
+            if not EMAIL.match(email):
+                return self.send(layout('Check your email', '', '<div class=wrap style="padding:60px 20px"><h2>That email does not look right.</h2><p><a href="javascript:history.back()">Go back</a></p></div>'), code=400)
+            if form.get('website', [''])[0]:
+                return self.send(thanks(email, 'x'))
+            form['source'] = ['screen:' + ','.join(c for c in form.get('cat', []) if c in CAT_BY)]
+            save_lead(form)
+            threading.Thread(target=screen_reply, args=(form,), daemon=True).start()
+            return self.send(thanks(email, 'screen'))
         if path == '/sign':
             d = sign_flow(form, self.headers.get('X-Forwarded-For', self.client_address[0]).split(',')[0].strip(), self.headers.get('User-Agent', ''))
             return self.send(signed_page(d) if d else layout('Cannot sign', '', '<div class=wrap style="padding:60px 20px"><h2>We could not record that signature.</h2><p>Please go back, type your name and tick the box, or email ' + SUPPORT + '.</p></div>'), code=200 if d else 400)
@@ -625,6 +687,8 @@ class H(BaseHTTPRequestHandler):
         host = self.headers.get('Host', 'localhost'); proto = self.headers.get('X-Forwarded-Proto', 'http')
         if p in ('/', '/business', '/scan'):
             self.send(home(q.get('name', '').strip()[:120], q.get('city', '').strip()[:60]))
+        elif p == '/recover':
+            self.send(recover_page())
         elif p == '/start':
             self.send(start_page(q.get('c', '')[:120], q.get('e', '')[:120], q.get('t', 'managed')[:12]))
         elif p.startswith('/l/'):
@@ -654,7 +718,7 @@ class H(BaseHTTPRequestHandler):
         elif p == '/robots.txt':
             self.send(f'User-agent: *\nAllow: /\nDisallow: /l/\nDisallow: /agree\nDisallow: /api/\nSitemap: {proto}://{host}/sitemap.xml\n', 'text/plain')
         elif p == '/sitemap.xml':
-            urls = ['/', '/states', '/privacy', '/terms'] + [f"/state/{s['slug']}" for s in STATES]
+            urls = ['/', '/recover', '/states', '/privacy', '/terms'] + [f"/state/{s['slug']}" for s in STATES]
             self.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
                       ''.join(f'<url><loc>{proto}://{host}{x}</loc></url>' for x in urls) + '</urlset>', 'application/xml')
         elif p == '/healthz':
