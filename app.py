@@ -140,7 +140,7 @@ def layout(title, desc, body, path='/', jsonld=''):
 <link rel=canonical href="https://claim.recovercash.org{esc(path,True)}"><meta property=og:url content="https://claim.recovercash.org{esc(path,True)}"><meta name=twitter:card content=summary>{jsonld}<style>{CSS}</style>
 <nav><div class=wrap><a class=brand href="/">{BRAND}<b>.</b></a><div><a href="/recover">All-in-one screen</a><a href="/#how">How it works</a><a href="/states">All states</a><a href="/#faq">FAQ</a></div></div></nav>
 {body.replace('<input type=hidden name=source','<input name=website value="" style="position:absolute;left:-9999px" tabindex=-1 autocomplete=off aria-hidden=true><input type=hidden name=source')}
-<footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
+<footer><div class=wrap><p><b>{BRAND} is operated by {OPERATOR} It is a private company, not the State of California or any state agency.</b> Contact: {SUPPORT}. <a href="/guides">Guides</a> &middot; <a href="/cities">Cities</a> &middot; <a href="/companies">Largest balances</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a>. Mailing address: {ADDRESS}. Searching and claiming unclaimed property through the official state program is free. Match data comes from the California State Controller's public file (snapshot, may be out of date); a name match is not proof of ownership. We never ask for your SSN or bank login on this site. California fee rules: CCP &sect;1582 (10% cap, no fee before the State pays, written agreement signed by the claimant). State rules and program listings were compiled from public sources in December 2026 and change; confirm with the official source before acting. This is not legal or tax advice.</p></div></footer>
 </html>"""
 
 
@@ -633,6 +633,243 @@ def screen_reply(form):
     txt = f"Hi,\n\nHere is your recovery checklist for {company}.\n\n{ca}\n\n" + ('\n\n'.join(parts) if parts else 'You did not tick other categories; see ' + BASE + '/recover to add some.') + f"\n\nWe are a private company, not a state agency. Everything above can be done for free on your own. Reply to this email with questions; reply 'unsubscribe' to stop.\n\n{BRAND}\n{OPERATOR}\n{ADDRESS}\n"
     send_mail(email, f'{company[:40]}: your business money-recovery checklist', txt)
 
+
+# ---------- programmatic SEO + guides ----------
+SEO_MIN = 2500          # min total balance for a company page to exist
+SEO_INDEX_TOP = 5000    # only the top N company pages go in the sitemap / are indexable
+SNAP = 'December 2026'
+_UP = {'Llc': 'LLC', 'Lp': 'LP', 'Llp': 'LLP', 'Usa': 'USA', 'Ca': 'CA', 'Us': 'US', 'Dba': 'DBA', 'Ii': 'II', 'Iii': 'III',
+       'Pc': 'PC', 'Ltd': 'Ltd', 'Co': 'Co', 'Inc': 'Inc', 'Corp': 'Corp', 'Na': 'NA', 'Nv': 'NV', 'Ag': 'AG', 'Ibm': 'IBM', 'Hp': 'HP'}
+
+def slugify(s):
+    return re.sub(r'[^a-z0-9]+', '-', (s or '').lower()).strip('-')[:70]
+
+def nice(s):
+    out = []
+    for w in (s or '').title().split():
+        out.append(_UP.get(w.strip('.,'), w))
+    return ' '.join(out)
+
+BIZ_RE = r"\b(INC|INCORPORATED|LLC|L L C|CORP|CORPORATION|LP|LLP|LTD|LIMITED|CO|COMPANY|PLLC|GROUP|HOLDINGS|PARTNERS|ASSOCIATES|ENTERPRISES|INDUSTRIES|SYSTEMS|SERVICES|TECHNOLOGIES|SOLUTIONS|FOUNDATION|ASSOCIATION|BANK|INSURANCE|PARTNERSHIP|INTERNATIONAL|MANAGEMENT|PROPERTIES|CAPITAL)\b"
+PERSONAL_RE = r"\b(TRUST|TRUSTEE|TTEE|TR|ESTATE|FAMILY|LIVING|REVOCABLE|IRREVOCABLE|FBO|UTMA|UGMA|IRA|DECEASED|MINOR|CUSTODIAN|CUST|HEIRS|ETAL|ET AL|JT TEN|TEN COM|SURVIVOR|BENEFICIARY|BENEFICIARIES)\b"
+CO, CITY, CITY_TOP, TYPE_STATS = {}, {}, {}, []
+def _build_seo():
+    cur = DB.cursor()
+    for n, cnt, tot, city in cur.execute(
+            "select upper(OWNER_NAME), count(*), sum(bal), mode(upper(OWNER_CITY)) from p "
+            "where is_bizish and pend=0 and paid=0 and bal>0 and OWNER_STATE='CA' and OWNER_NAME is not null "
+            "and regexp_matches(upper(OWNER_NAME), ?) and not regexp_matches(upper(OWNER_NAME), ?) "
+            "group by 1 having sum(bal)>=?", [BIZ_RE, PERSONAL_RE, SEO_MIN]).fetchall():
+        sl = slugify(n)
+        if len(sl) < 3: continue
+        d = CO.setdefault(sl, {'names': [], 'n': 0, 'total': 0.0, 'city': city or ''})
+        d['names'].append(n); d['n'] += cnt; d['total'] += tot
+    ranked = sorted(CO, key=lambda k: -CO[k]['total'])
+    for i, k in enumerate(ranked): CO[k]['rank'] = i; CO[k]['index'] = i < SEO_INDEX_TOP
+    for c, cnt, tot in cur.execute(
+            "select upper(OWNER_CITY), count(*), sum(bal) from p where is_bizish and pend=0 and paid=0 and bal>0 "
+            "and OWNER_STATE='CA' and OWNER_CITY is not null group by 1 having count(*)>=100").fetchall():
+        sl = slugify(c)
+        if sl: CITY[sl] = {'name': nice(c), 'raw': c, 'n': int(cnt), 'total': float(tot)}
+    for k in ranked:
+        c = slugify(CO[k]['city'])
+        if c in CITY and CO[k]['index']: CITY_TOP.setdefault(c, []).append(k)
+    for t, cnt, tot in cur.execute(
+            "select PROPERTY_TYPE, count(*), sum(bal) from p where is_bizish and pend=0 and paid=0 and bal>0 group by 1 order by 3 desc limit 12").fetchall():
+        TYPE_STATS.append((_label(t), int(cnt), float(tot)))
+    return ranked
+RANKED = _build_seo()
+
+def _crumb(items):
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + u} for i, (n, u) in enumerate(items)]}) + '</script>'
+
+def _faq(qas):
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qas]}) + '</script>'
+
+def _co_link(k):
+    return f'<a href="/company/{k}">{esc(nice(CO[k]["names"][0]))}</a>'
+
+NOT_STATE = 'Recover Cash is a private company, not the State of California. You can search and claim for free at <a href="' + OFFICIAL + '" rel="nofollow noopener" target=_blank>claimit.ca.gov</a>.'
+
+def company_page(slug):
+    d = CO.get(slug)
+    if not d: return None
+    name = nice(d['names'][0]); total = d['total']
+    ph = ','.join('?' * len(d['names']))
+    rows = DB.cursor().execute(
+        f"select PROPERTY_ID, PROPERTY_TYPE, bal, HOLDER_NAME from p where upper(OWNER_NAME) in ({ph}) and is_bizish and pend=0 and paid=0 and bal>0 and OWNER_STATE='CA' order by bal desc limit 60",
+        d['names']).fetchall()
+    tr = ''.join(f'<tr><td>{esc(str(r[0]))}</td><td>{esc(_label(r[1]))}</td><td>{esc(nice(r[3]) if r[3] else "Not listed")}</td><td><b>{money(r[2])}</b></td></tr>' for r in rows[:25])
+    more = f'<p class=micro>Showing the 25 largest of {d["n"]} accounts.</p>' if d['n'] > 25 else ''
+    city = nice(d['city']) if d['city'] else ''
+    cslug = slugify(d['city'])
+    near = [k for k in CITY_TOP.get(cslug, []) if k != slug][:8]
+    nearhtml = ('<h3>Other businesses in ' + esc(city) + ' with unclaimed property</h3><ul>' + ''.join(f'<li>{_co_link(k)} &mdash; {money(CO[k]["total"])}</li>' for k in near) + '</ul>') if near else ''
+    cityline = f' Listed address city: <a href="/city/{cslug}">{esc(city)}</a>.' if cslug in CITY else (f' Listed address city: {esc(city)}.' if city else '')
+    link = f"/start?c={quote(name[:80])}&t=managed"
+    title = f'{name[:48]}: {money(total)} Unclaimed Property (California)'
+    desc = f'California\'s State Controller lists {d["n"]} unclaimed property account(s) worth {money(total)} under the name {name}. See what it is and how a business claims it.'
+    qas = [(f'How much unclaimed property does {name} have in California?', f'The California State Controller\'s public file (snapshot {SNAP}) lists {d["n"]} open account(s) worth {money(total)} under the name {name}. A name match is not proof of ownership.'),
+           (f'How does {name} claim this money?', f'The business (or an authorized representative) files a claim with the State Controller at claimit.ca.gov for free. Business claims need ownership and authority documents, and larger claims need a notarized affirmation. A paid finder may help, but California caps finder fees at 10%.')]
+    body = f"""<div class=hero><div class=wrap><span class=tag>California State Controller data, snapshot {SNAP}</span>
+<h1 style="margin-top:12px">{esc(name)}: <em>{money(total)}</em> in unclaimed property</h1>
+<p class=sub>{d['n']} open account{'s' if d['n'] != 1 else ''} are listed under this name.{cityline} A name match is not proof of ownership, and some accounts may belong to a different company with a similar name.</p>
+<a class=btn href="{esc(link, True)}">Is this your company? Start a claim ($0 unless the State pays)</a></div></div>
+<section><div class=wrap><div class=card><h2>Accounts listed for {esc(name)}</h2>
+<table class=k><tr><th align=left>Property ID</th><th align=left>Type</th><th align=left>Reported by</th><th align=left>Amount</th></tr>{tr}</table>{more}</div>
+<div class=card style="margin-top:16px"><h2>How {esc(name)} can claim it</h2>
+<ol><li><b>Confirm it is yours.</b> Check each account against your records, including former names, DBAs, mergers and old addresses.</li>
+<li><b>Gather documents.</b> The Controller asks business claimants for proof of identity and authority, and proof the business operated at the reported address. Claims of $1,000 or more need a notarized affirmation.</li>
+<li><b>File with the State.</b> Free at <a href="{OFFICIAL}" rel="nofollow noopener" target=_blank>claimit.ca.gov</a>. Business claims can take about 180 days.</li></ol>
+<p>Want help? We prepare the claim for a fee of up to 10% of what the State pays you (the legal cap under CCP &sect;1582), and nothing if it does not pay. {NOT_STATE} Read <a href="/guides/is-an-unclaimed-property-finder-legit">how to tell a legitimate finder from a scam</a>.</p></div>
+<div class=card style="margin-top:16px">{nearhtml or '<p>Browse <a href="/cities">California cities</a> or <a href="/companies">the largest business balances</a>.</p>'}
+<p class=micro>This page repeats public State Controller records. If you would rather your company not appear here, email {SUPPORT} and we will remove it.</p></div></div></section>"""
+    robots = '' if d['index'] else '<meta name=robots content="noindex,follow">'
+    return layout(title, desc, body, f'/company/{slug}', jsonld=robots + _crumb([('Home', '/'), ('Companies', '/companies'), (name, f'/company/{slug}')]) + _faq(qas))
+
+def city_page(slug):
+    c = CITY.get(slug)
+    if not c: return None
+    tops = CITY_TOP.get(slug, [])[:40]
+    tr = ''.join(f'<tr><td>{_co_link(k)}</td><td><b>{money(CO[k]["total"])}</b></td><td>{CO[k]["n"]}</td></tr>' for k in tops)
+    ts = DB.cursor().execute("select PROPERTY_TYPE, count(*), sum(bal) from p where is_bizish and pend=0 and paid=0 and bal>0 and OWNER_STATE='CA' and upper(OWNER_CITY)=? group by 1 order by 3 desc limit 6", [c['raw']]).fetchall()
+    tl = ''.join(f'<li>{esc(_label(t))}: {money(s)} across {n} accounts</li>' for t, n, s in ts)
+    name = c['name']
+    title = f'Unclaimed Property for Businesses in {name}, CA: {big(c["total"])} Held'
+    desc = f'California holds {big(c["total"])} in {c["n"]:,} unclaimed property accounts for businesses with a {name} address. See the largest balances and how to claim.'
+    qas = [(f'How much unclaimed business property is listed in {name}, California?', f'About {big(c["total"])} across {c["n"]:,} open accounts for business owners with a {name} address (State Controller file, snapshot {SNAP}).')]
+    body = f"""<div class=hero><div class=wrap><span class=tag>California State Controller data, snapshot {SNAP}</span>
+<h1 style="margin-top:12px">Unclaimed property for businesses in <em>{esc(name)}, CA</em></h1>
+<p class=sub>{c['n']:,} open accounts worth {big(c['total'])} are listed for business owners with a {esc(name)} address. Check your company in 10 seconds.</p>
+<form class=scan action="/#results" style="margin-top:14px"><input name=name placeholder="Your business legal name" required><button class=btn>Scan free</button></form></div></div>
+<section><div class=wrap><div class=card><h2>Where the money sits in {esc(name)}</h2><ul>{tl}</ul></div>
+<div class=card style="margin-top:16px"><h2>Largest balances</h2><table class=k><tr><th align=left>Business</th><th align=left>Total</th><th align=left>Accounts</th></tr>{tr}</table>
+<p class=micro>Public State Controller records. A name match is not proof of ownership. Email {SUPPORT} to have a listing removed.</p></div>
+<div class=card style="margin-top:16px"><p>{NOT_STATE} See the <a href="/guides/how-to-claim-california-unclaimed-property-for-a-business">business claim guide</a>, or <a href="/recover">screen your business for other recoverable money</a>.</p></div></div></section>"""
+    return layout(title, desc, body, f'/city/{slug}', jsonld=_crumb([('Home', '/'), ('Cities', '/cities'), (name, f'/city/{slug}')]) + _faq(qas))
+
+def cities_index():
+    items = sorted(CITY.items(), key=lambda kv: -kv[1]['total'])
+    li = ''.join(f'<li><a href="/city/{k}">{esc(v["name"])}</a> &mdash; {big(v["total"])} ({v["n"]:,} accounts)</li>' for k, v in items)
+    body = f'<div class=wrap style="padding:40px 20px"><h1>California cities: unclaimed business property</h1><p>Totals from the State Controller file (snapshot {SNAP}) for cities with at least 100 open business accounts.</p><ul>{li}</ul></div>'
+    return layout('Unclaimed Business Property by California City | ' + BRAND, 'Unclaimed property held for businesses in each California city, with the largest balances.', body, '/cities', jsonld=_crumb([('Home', '/'), ('Cities', '/cities')]))
+
+def companies_index():
+    top = RANKED[:300]
+    li = ''.join(f'<li>{_co_link(k)} &mdash; {money(CO[k]["total"])}</li>' for k in top)
+    body = f'<div class=wrap style="padding:40px 20px"><h1>Largest unclaimed property balances held for California businesses</h1><p>The 300 largest business balances in the State Controller file (snapshot {SNAP}). Find yours with the <a href="/">free scanner</a>, or browse by <a href="/cities">city</a>.</p><ol>{li}</ol></div>'
+    return layout('Largest Unclaimed Business Property Balances in California | ' + BRAND, 'The largest unclaimed property balances held by California for businesses, from public State Controller records.', body, '/companies', jsonld=_crumb([('Home', '/'), ('Companies', '/companies')]))
+
+# ---- guides ----
+def _types_table():
+    return '<table class=k><tr><th align=left>Type</th><th align=left>Open accounts</th><th align=left>Total held</th></tr>' + ''.join(
+        f'<tr><td>{esc(t)}</td><td>{n:,}</td><td>{big(s)}</td></tr>' for t, n, s in TYPE_STATS[:10]) + '</table>'
+
+G = {}
+def _g(slug, title, desc, qas, body):
+    G[slug] = (title, desc, qas, body)
+
+_g('how-to-claim-california-unclaimed-property-for-a-business',
+   'How to Claim California Unclaimed Property for a Business (Step by Step)',
+   'Find and claim unclaimed property owed to your company in California: where to search, what documents the State wants, how long it takes and what it costs.',
+   [('Is it free to claim unclaimed property for a business in California?', 'Yes. The State Controller does not charge to search or file a claim at claimit.ca.gov. A paid finder may help, but California caps finder fees at 10% of the amount recovered.'),
+    ('How long does a business claim take?', 'Business claims can take around 180 days because the State verifies ownership and authority documents.'),
+    ('Is there a deadline to claim?', 'California does not set a deadline for owners to claim property the State Controller is holding.')],
+   lambda: f"""<p>California's State Controller holds about {big(STAT_TOT)} in {STAT_N:,} unclaimed accounts belonging to businesses (snapshot {SNAP}). Most of it came from companies that never knew a vendor refund, overpayment or old deposit had been sent to the State. Here is the process, start to finish.</p>
+<h2>1. Search every name your business has used</h2><p>Search <a href="{OFFICIAL}" rel="nofollow noopener" target=_blank>claimit.ca.gov</a> by business name. Then repeat for former names, DBAs, names of companies you acquired or merged with, and common misspellings. You can also use our <a href="/">free scanner</a>, which searches the same public file and shows results in seconds.</p>
+<h2>2. Match each account to your records</h2><p>Each listing shows who reported it (the holder), the type and the amount. A holder is usually a bank, insurer, utility or customer. Match it against your books before you claim. A similar name does not prove the money is yours.</p>
+<h2>3. Gather the documents</h2><p>For a business, the Controller asks for proof of identity and authority to claim for the company, and proof the business operated at the reported address. Claims of $1,000 or more need a notarized affirmation. Requirements change, so check the current list at the claim site before you assemble the packet.</p>
+<h2>4. File, then wait</h2><p>File online or by mail. Business claims can take about 180 days. The State may ask for more documents, so answer quickly.</p>
+<h2>What does a paid finder cost?</h2><p>Nothing is required. If you hire one, California law (CCP &sect;1582) caps the fee at 10% of the recovery, requires a written agreement that discloses the property and how to claim directly, and does not allow a fee before the State pays. See <a href="/guides/is-an-unclaimed-property-finder-legit">how to spot a legitimate finder</a>.</p>
+<h2>Where business money usually is</h2>{_types_table()}
+<p>Want to see your own company? <a href="/">Run the free scan</a> or <a href="/cities">browse businesses by city</a>.</p>""")
+
+_g('claim-unclaimed-property-for-a-dissolved-company',
+   'Claiming Unclaimed Property for a Dissolved or Closed Company (California)',
+   'A company that closed, merged or dissolved can still be owed money. Who can claim it in California, what proof the State asks for and where to start.',
+   [('Can a dissolved company still claim unclaimed property in California?', 'Yes. Property stays with the State until claimed, so a dissolved company can still be owed money. The claimant must show they are legally entitled to claim for it, for example as a successor or authorized representative.'),
+    ('What documents help prove the right to claim for a closed business?', 'Typically proof of the dissolution or merger, documents showing your authority or succession, and ID. Requirements vary, so confirm them with the State Controller before you file.')],
+   lambda: f"""<p>Closing a company does not close its accounts at the State. Vendor checks that were never cashed, final refunds, utility deposits and insurance premium refunds can be reported to the State after a business shuts down, often to its old address.</p>
+<h2>Who can claim</h2><p>The claimant must show they are entitled to the money. For a dissolved company that usually means a former officer or authorized person, a successor company after a merger or acquisition, or someone acting through a legal process. The exact standard depends on how the company ended, so confirm with the State Controller first.</p>
+<h2>What to prepare</h2><ul><li>Proof of the dissolution, merger or name change (filings from the Secretary of State).</li><li>Proof of your role or authority.</li><li>Proof the company operated at the reported address.</li><li>Photo ID and, for claims of $1,000 or more, a notarized affirmation.</li></ul>
+<h2>Search under every name</h2><p>Check the old legal name, DBAs and acquired companies at <a href="{OFFICIAL}" rel="nofollow noopener" target=_blank>claimit.ca.gov</a>, or with our <a href="/">free scanner</a>. Our <a href="/guides/unclaimed-property-after-a-business-name-change-merger-or-move">name change and merger guide</a> shows what to search.</p>
+<p>If the paperwork is the hard part, a finder can handle it. Fees are capped at 10% in California. Read the <a href="/guides/is-an-unclaimed-property-finder-legit">legitimacy checklist</a> first.</p>""")
+
+_g('california-unclaimed-property-finder-fee-cap',
+   'California Unclaimed Property Finder Fees: The 10% Cap Explained (CCP 1582)',
+   'What California law allows unclaimed property finders to charge, what the written agreement must say and when a fee can be collected.',
+   [('What is the maximum finder fee in California?', 'California Code of Civil Procedure section 1582 caps a finder\'s fee at 10% of the amount recovered.'),
+    ('Can a finder charge me before the State pays?', 'No. Under CCP 1582 as we read it, no fee may be collected before the State approves the claim and pays.')],
+   lambda: f"""<p>If someone offers to recover your business's unclaimed property for a share, California law sets the ground rules (Code of Civil Procedure &sect;1582). This is a plain-language summary, not legal advice. Read the statute or ask counsel before signing anything.</p>
+<h2>The rules</h2><ul><li><b>10% cap.</b> The fee cannot exceed 10% of the amount recovered.</li><li><b>Written agreement.</b> It must be in writing and signed by you after the finder has disclosed the nature and value of the property, that the Controller holds it, and how you can claim it directly.</li><li><b>Timing.</b> An agreement made before the property was reported and delivered to the Controller is not valid. No fee is due before the State approves and pays the claim.</li></ul>
+<h2>What this means for you</h2><p>You never have to pay to search or to claim; both are free at <a href="{OFFICIAL}" rel="nofollow noopener" target=_blank>claimit.ca.gov</a>. A finder sells time and paperwork. Compare their fee to the amount, and ask what they will actually do.</p>
+<p>Our fee on California business claims is up to 10% of what the State pays you, and $0 if it does not pay. See the <a href="/#how">process</a> or <a href="/">scan your business</a>.</p>""")
+
+_g('is-an-unclaimed-property-finder-legit',
+   'Is an Unclaimed Property Finder Legit? A Checklist Before You Sign',
+   'Unsolicited emails and letters about unclaimed money are sometimes legitimate and sometimes scams. Seven checks to run before you share anything.',
+   [('How can I tell if an unclaimed property finder is legitimate?', 'Check that the money appears on the official state site, that the fee is within the legal cap, that nothing is due up front, that there is a written agreement, and that they never ask for your SSN or bank login by email.')],
+   lambda: f"""<p>You may receive a letter or email saying your business has unclaimed money. Some are genuine, and some are scams. Run these checks.</p>
+<ol><li><b>Verify the money exists.</b> Search your name at <a href="{OFFICIAL}" rel="nofollow noopener" target=_blank>claimit.ca.gov</a> (free). If it is not there, be careful.</li>
+<li><b>No up-front fee.</b> A finder should only collect after the State pays you.</li>
+<li><b>Fee within the cap.</b> California caps it at 10% (CCP &sect;1582).</li>
+<li><b>Written agreement.</b> Read it before signing. It should describe the property and tell you that you can claim directly.</li>
+<li><b>No SSN or bank login by email.</b> Never send these to an unverified sender.</li>
+<li><b>They say who they are.</b> A legitimate finder is not pretending to be the State. We are a private company, and we say so on every page.</li>
+<li><b>No pressure.</b> Business claims take months. If someone says you must act today, walk away.</li></ol>
+<p>Everything we do can be done by you for free. If you want our help, <a href="/">scan your business</a> first and decide afterward.</p>""")
+
+_g('unclaimed-property-after-a-business-name-change-merger-or-move',
+   'Business Name Change, Merger or Move? Where to Look for Unclaimed Property',
+   'Money is often filed under an old name, a DBA or a former address. A checklist of names and variants to search.',
+   [('Why does unclaimed property show up under an old company name?', 'Holders report property under the name and address on their records. If you changed your name, merged or moved, payments and refunds may still be filed under the old details.')],
+   lambda: f"""<p>Holders report unclaimed property under the name and address they had on file, not your current ones. So the money often sits under details you stopped using years ago.</p>
+<h2>Names to search</h2><ul><li>Every legal name, including before any name change.</li><li>DBAs and trade names.</li><li>Companies you acquired or merged with.</li><li>With and without Inc, LLC, Corp, and with "and" vs "&amp;".</li><li>Common misspellings and abbreviations.</li><li>Owner or officer names for sole proprietors.</li></ul>
+<h2>Where the money comes from</h2>{_types_table()}
+<h2>Search the State file</h2><p>Use <a href="{OFFICIAL}" rel="nofollow noopener" target=_blank>claimit.ca.gov</a> or our <a href="/">free scanner</a>. Our full-sweep service searches every former name and DBA you give us.</p>""")
+
+_g('what-business-unclaimed-property-is-made-of',
+   'What Is Business Unclaimed Property? The Types California Holds',
+   'Checking accounts, vendor checks, accounts payable, premium refunds and more: what business unclaimed property is and how much of each type California holds.',
+   [('What kinds of unclaimed property do businesses have?', 'Common types are checking account balances, accounts payable and vendor checks, insurance premium refunds, credit balances on receivables, cashier\'s checks and securities.')],
+   lambda: f"""<p>Business unclaimed property is money or assets a company owns that another organization could not deliver and had to turn over to the State. California's file currently lists {STAT_N:,} open business accounts worth {big(STAT_TOT)} (snapshot {SNAP}).</p>
+<h2>Biggest categories</h2>{_types_table()}
+<h2>Examples</h2><ul><li><b>Vendor checks:</b> a payment sent to an old address and never cashed.</li><li><b>Credit balances:</b> a supplier owes you a refund after an overpayment.</li><li><b>Premium refunds:</b> an insurer returns part of a premium.</li><li><b>Checking accounts:</b> a closed or forgotten account.</li></ul>
+<p>Check yours with the <a href="/">free scan</a>, or <a href="/recover">screen for other money your business may be owed</a>.</p>""")
+
+def guides_index():
+    li = ''.join(f'<li><a href="/guides/{k}">{esc(v[0])}</a><br><small>{esc(v[1])}</small></li>' for k, v in G.items())
+    body = f'<div class=wrap style="padding:40px 20px"><h1>Business unclaimed property guides</h1><ul style="line-height:1.7">{li}</ul></div>'
+    return layout('Business Unclaimed Property Guides (California) | ' + BRAND, 'Plain-language guides to finding and claiming unclaimed property for businesses in California.', body, '/guides', jsonld=_crumb([('Home', '/'), ('Guides', '/guides')]))
+
+def guide_page(slug):
+    g = G.get(slug)
+    if not g: return None
+    title, desc, qas, bodyf = g
+    inner = bodyf()
+    cta = '<div class=card style="margin:24px 0"><b>Check your business now.</b> Free 10-second scan of California\'s State Controller file. <form class=scan action="/#results" style="margin-top:14px"><input name=name placeholder="Your business legal name" required><button class=btn>Scan free</button></form></div>'
+    body = f'<div class=wrap style="padding:40px 20px;max-width:800px"><h1>{esc(title)}</h1>{inner}{cta}<p class=micro>{NOT_STATE} Information current as of {SNAP}; rules change. This is not legal or tax advice.</p></div>'
+    ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "dateModified": "2026-12-13", "author": {"@type": "Organization", "name": BRAND}, "publisher": {"@type": "Organization", "name": BRAND}}) + '</script>'
+    return layout(title + ' | ' + BRAND, desc, body, f'/guides/{slug}', jsonld=ld + _crumb([('Home', '/'), ('Guides', '/guides'), (title, f'/guides/{slug}')]) + _faq(qas))
+
+def seo_route(p):
+    """returns (html, code) or None"""
+    pg = None
+    if p.startswith('/company/'): pg = company_page(p[9:])
+    elif p.startswith('/city/'): pg = city_page(p[6:])
+    elif p == '/cities': pg = cities_index()
+    elif p == '/companies': pg = companies_index()
+    elif p == '/guides': pg = guides_index()
+    elif p.startswith('/guides/'): pg = guide_page(p[8:])
+    else: return None
+    if pg is None: return layout('Not found', '', '<div class=wrap style="padding:60px 20px"><h2>Page not found</h2><a href="/">Back to the scanner</a></div>'), 404
+    return pg, 200
+
+def seo_urls():
+    return ['/guides', '/cities', '/companies'] + [f'/guides/{k}' for k in G] + [f'/city/{k}' for k in CITY] + [f'/company/{k}' for k in RANKED[:SEO_INDEX_TOP]]
+
 # ---------- server ----------
 class H(BaseHTTPRequestHandler):
     def send(self, data, ct='text/html; charset=utf-8', code=200):
@@ -689,6 +926,8 @@ class H(BaseHTTPRequestHandler):
             self.send(home(q.get('name', '').strip()[:120], q.get('city', '').strip()[:60]))
         elif p == '/recover':
             self.send(recover_page())
+        elif (_sr := seo_route(p)) is not None:
+            self.send(_sr[0], code=_sr[1])
         elif p == '/start':
             self.send(start_page(q.get('c', '')[:120], q.get('e', '')[:120], q.get('t', 'managed')[:12]))
         elif p.startswith('/l/'):
@@ -718,7 +957,7 @@ class H(BaseHTTPRequestHandler):
         elif p == '/robots.txt':
             self.send(f'User-agent: *\nAllow: /\nDisallow: /l/\nDisallow: /agree\nDisallow: /api/\nSitemap: {proto}://{host}/sitemap.xml\n', 'text/plain')
         elif p == '/sitemap.xml':
-            urls = ['/', '/recover', '/states', '/privacy', '/terms'] + [f"/state/{s['slug']}" for s in STATES]
+            urls = ['/', '/recover', '/states', '/privacy', '/terms'] + [f"/state/{s['slug']}" for s in STATES] + seo_urls()
             self.send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
                       ''.join(f'<url><loc>{proto}://{host}{x}</loc></url>' for x in urls) + '</urlset>', 'application/xml')
         elif p == '/healthz':
