@@ -647,6 +647,8 @@ class H(BaseHTTPRequestHandler):
             self.send(state_page(BY_SLUG[p[7:]]))
         elif p == '/api/search':
             self.send(json.dumps(search(q.get('name', ''), q.get('city', ''), q.get('zip', ''))), 'application/json')
+        elif p == '/cdf4631d54adecc967881cf3c7a35200.txt':
+            self.send('cdf4631d54adecc967881cf3c7a35200', 'text/plain')
         elif p == '/google34949fdfb72d79d4.html':
             self.send('google-site-verification: google34949fdfb72d79d4.html', 'text/html')
         elif p == '/robots.txt':
